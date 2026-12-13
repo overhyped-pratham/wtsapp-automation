@@ -16,6 +16,9 @@ export class BaileysWhatsAppClient extends EventEmitter {
     this.user = null;
     this.lastError = null;
     this.reconnectAttempt = 0;
+    this.logoutResetCount = 0;
+    this.versionFetched = false;
+    this.cachedWaVersion = undefined;
     this.reconnectTimer = null;
     this.connectingPromise = null;
     this.manualDisconnect = false;
@@ -72,6 +75,9 @@ export class BaileysWhatsAppClient extends EventEmitter {
   }
 
   async #waitUntilPairReady(timeoutMs = 15000) {
+    if (this.status === "qr_ready" && (this.qrDataUrl || this.qr)) {
+      return;
+    }
     if (this.sock?.ws?.isOpen && (this.status === "qr_ready" || this.qr)) {
       return;
     }
@@ -172,17 +178,20 @@ export class BaileysWhatsAppClient extends EventEmitter {
     this.#cleanStaleAuthIfUnregistered();
 
     const { state, saveCreds } = await useMultiFileAuthState(this.config.authDir);
-    let version;
-    try {
-      const latest = await Promise.race([
-        fetchLatestBaileysVersion({ signal: AbortSignal.timeout(3000) }),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("Version lookup timeout")), 3000))
-      ]);
-      version = latest?.version;
-    } catch {
-      // Fallback to Baileys bundled WA Web version if version lookup is offline
-      version = undefined;
+    if (!this.versionFetched) {
+      this.versionFetched = true;
+      try {
+        const latest = await Promise.race([
+          fetchLatestBaileysVersion({ signal: AbortSignal.timeout(2000) }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Version lookup timeout")), 2000))
+        ]);
+        this.cachedWaVersion = latest?.version;
+      } catch {
+        // Fallback to Baileys bundled WA Web version if version lookup is offline
+        this.cachedWaVersion = undefined;
+      }
     }
+    const version = this.cachedWaVersion;
 
     const logger = pino({ level: "warn" });
 
@@ -206,6 +215,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
       const { connection, lastDisconnect, qr } = update;
 
       if (qr) {
+        this.logoutResetCount = 0;
         try {
           const qrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 2 });
           this.#setState({
@@ -221,6 +231,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
 
       if (connection === "open") {
         this.reconnectAttempt = 0;
+        this.logoutResetCount = 0;
         const userInfo = sock.user
           ? {
               id: sock.user.id,
@@ -254,14 +265,28 @@ export class BaileysWhatsAppClient extends EventEmitter {
 
         if (isLoggedOut || isBadSession) {
           fs.rmSync(this.config.authDir, { recursive: true, force: true });
+          const shouldAutoGenerateQr = this.logoutResetCount < 2;
+          this.logoutResetCount += 1;
+
           this.#setState({
             status: "logged_out",
             qr: null,
             qrDataUrl: null,
             pairingCode: null,
             user: null,
-            lastError: "WhatsApp session expired or logged out. Click Connect WhatsApp or Get Code to link again."
+            lastError: shouldAutoGenerateQr
+              ? "Logged out. Generating a new QR code for the next user..."
+              : "WhatsApp session expired or logged out. Click Connect WhatsApp to generate a QR code."
           });
+
+          if (shouldAutoGenerateQr) {
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = setTimeout(() => {
+              this.connect().catch((err) => {
+                this.#setState({ status: "error", lastError: err.message });
+              });
+            }, 800);
+          }
           return;
         }
 
@@ -394,33 +419,52 @@ export class BaileysWhatsAppClient extends EventEmitter {
     };
   }
 
-  async logout() {
+  async logout({ autoGenerateQr = true } = {}) {
     this.manualDisconnect = true;
     clearTimeout(this.reconnectTimer);
 
     if (this.sock) {
-      try {
-        await this.sock.logout();
-      } catch {
-        // Socket may already be closed
+      const oldSock = this.sock;
+      this.sock = null;
+      if (oldSock.authState?.creds?.registered) {
+        try {
+          await oldSock.logout();
+        } catch {
+          // Socket may already be closed
+        }
       }
       try {
-        this.sock.end?.(undefined);
+        oldSock.end?.(undefined);
       } catch {
         // Ignore
       }
-      this.sock = null;
     }
 
     fs.rmSync(this.config.authDir, { recursive: true, force: true });
     this.reconnectAttempt = 0;
+    this.logoutResetCount = 0;
+    this.manualDisconnect = false;
+
     this.#setState({
-      status: this.config.dryRun ? "dry_run" : "disconnected",
+      status: this.config.dryRun ? "dry_run" : "logged_out",
       qr: null,
       qrDataUrl: null,
+      pairingCode: null,
       user: null,
-      lastError: null
+      lastError: autoGenerateQr && !this.config.dryRun
+        ? "Logged out. Generating a new QR code for the next user..."
+        : null
     });
+
+    if (autoGenerateQr && !this.config.dryRun) {
+      await this.connect();
+      try {
+        await this.#waitUntilPairReady(10000);
+      } catch {
+        // Socket may still be connecting; SSE will deliver QR as soon as it arrives
+      }
+    }
+
     return this.getState();
   }
 

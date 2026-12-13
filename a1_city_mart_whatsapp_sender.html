@@ -199,6 +199,10 @@
           <div id="waQrContainer" class="hidden bg-white p-2 rounded-xl shrink-0">
             <img id="waQrImage" src="" alt="WhatsApp QR Code" class="w-40 h-40 block" />
           </div>
+          <div id="waQrLoading" class="hidden w-44 h-44 rounded-xl bg-[#121915] border border-[#2a3830] flex flex-col items-center justify-center text-center p-3 shrink-0">
+            <span class="w-6 h-6 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin mb-2"></span>
+            <span class="text-xs text-[#b5c2ba] font-medium">Naya QR code ban raha hai...</span>
+          </div>
           <div class="flex-1 w-full space-y-2">
             <p class="text-xs text-[#c5d3cb] font-medium">Option 1: WhatsApp &rarr; Linked Devices &rarr; Link a Device &rarr; QR Scan karein</p>
             <div class="pt-1">
@@ -691,6 +695,7 @@ Team A1 City Mart 🛒`;
     const waAuthBoxEl = document.getElementById("waAuthBox");
     const waQrContainerEl = document.getElementById("waQrContainer");
     const waQrImageEl = document.getElementById("waQrImage");
+    const waQrLoadingEl = document.getElementById("waQrLoading");
     const pairingPhoneInputEl = document.getElementById("pairingPhoneInput");
     const requestPairingBtn = document.getElementById("requestPairingBtn");
     const pairingCodeDisplayEl = document.getElementById("pairingCodeDisplay");
@@ -1509,17 +1514,25 @@ Team A1 City Mart 🛒`;
         if (waSessionState.qrDataUrl) {
           waQrImageEl.src = waSessionState.qrDataUrl;
           waQrContainerEl.classList.remove("hidden");
+          waQrLoadingEl.classList.add("hidden");
         } else {
           waQrContainerEl.classList.add("hidden");
+          const isGenerating = st === "connecting" || st === "reconnecting" || st === "logged_out";
+          waQrLoadingEl.classList.toggle("hidden", !isGenerating);
         }
 
         if (waSessionState.pairingCode) {
           pairingCodeDisplayEl.textContent = `Code: ${waSessionState.pairingCode}`;
           pairingCodeDisplayEl.classList.remove("hidden");
+        } else {
+          pairingCodeDisplayEl.textContent = "";
+          pairingCodeDisplayEl.classList.add("hidden");
         }
 
         if (waSessionState.lastError) {
           waStatusHintEl.textContent = waSessionState.lastError;
+        } else if (st === "qr_ready") {
+          waStatusHintEl.textContent = "Naya QR code ready hai! Kisi bhi WhatsApp phone se scan karein ya neeche Pairing Code lein.";
         }
       }
     }
@@ -1655,12 +1668,17 @@ Team A1 City Mart 🛒`;
     });
 
     waLogoutBtn.addEventListener("click", async () => {
+      waLogoutBtn.disabled = true;
+      waLogoutBtn.textContent = "Generating QR...";
       try {
         const state = await apiJson("/api/whatsapp/logout", { method: "POST" });
         updateWaStatusUI(state);
-        showToast("WhatsApp session logged out.");
+        showToast("Logged out! Naya QR code ready hai — dusra WhatsApp scan kar sakte hain.");
       } catch (err) {
         showToast(err.message);
+      } finally {
+        waLogoutBtn.disabled = false;
+        waLogoutBtn.textContent = "Logout";
       }
     });
 

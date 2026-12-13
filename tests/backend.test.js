@@ -11,6 +11,7 @@ import { AutomationDatabase } from "../src/db/database.js";
 import { CampaignRunner } from "../src/services/campaignRunner.js";
 import { PosterStore } from "../src/services/posterStore.js";
 import { normalizePhoneNumber, renderMessageTemplate } from "../src/utils/phone.js";
+import { BaileysWhatsAppClient } from "../src/whatsapp/baileysClient.js";
 
 class MockWhatsAppClient extends EventEmitter {
   constructor() {
@@ -260,5 +261,29 @@ describe("Database & Campaign Automation", () => {
       await app.close();
       db.close();
     }
+  });
+
+  it("clears authDir and automatically triggers connect() to generate a new QR on logout", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "a1-logout-test-"));
+    tempDirs.push(tmpDir);
+    const authDir = path.join(tmpDir, "auth_info_baileys");
+    fs.mkdirSync(authDir, { recursive: true });
+    fs.writeFileSync(path.join(authDir, "creds.json"), JSON.stringify({ registered: true, me: { id: "919999999999@s.whatsapp.net" } }));
+
+    const client = new BaileysWhatsAppClient({ dryRun: false, authDir, defaultCountryCode: "91" });
+    let connectCalled = 0;
+    client.connect = async () => {
+      connectCalled += 1;
+      client.qrDataUrl = "data:image/png;base64,NEWQR";
+      client.status = "qr_ready";
+      client.emit("state", client.getState());
+      return client.getState();
+    };
+
+    const nextState = await client.logout();
+    assert.equal(connectCalled, 1);
+    assert.equal(fs.existsSync(authDir), false);
+    assert.equal(nextState.status, "qr_ready");
+    assert.equal(nextState.qrDataUrl, "data:image/png;base64,NEWQR");
   });
 });
