@@ -1,9 +1,15 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
+
+const ENV_FILE = path.join(ROOT_DIR, ".env");
+if (typeof process.loadEnvFile === "function" && fs.existsSync(ENV_FILE)) {
+  process.loadEnvFile(ENV_FILE);
+}
 
 function parseIntEnv(name, fallback) {
   const raw = process.env[name];
@@ -14,9 +20,17 @@ function parseIntEnv(name, fallback) {
 
 export function loadConfig(overrides = {}) {
   const dataDir = path.resolve(ROOT_DIR, overrides.dataDir || process.env.DATA_DIR || "data");
+  const isCloudRuntime = Boolean(process.env.RENDER || process.env.NODE_ENV === "production");
+  const envHost = process.env.HOST;
+  const host = overrides.host
+    ? overrides.host
+    : isCloudRuntime && (!envHost || envHost === "127.0.0.1" || envHost === "localhost")
+      ? "0.0.0.0"
+      : envHost || "127.0.0.1";
+
   return {
     rootDir: ROOT_DIR,
-    host: overrides.host || process.env.HOST || "127.0.0.1",
+    host,
     port: overrides.port ?? parseIntEnv("PORT", 3000),
     dataDir,
     dbPath: overrides.dbPath || path.join(dataDir, "automation.db"),

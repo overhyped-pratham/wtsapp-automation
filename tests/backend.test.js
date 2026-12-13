@@ -115,6 +115,21 @@ describe("Phone & Template Utilities", () => {
     assert.equal(invalidShort.valid, false);
   });
 
+  it("binds to 0.0.0.0 automatically on Render even if HOST is 127.0.0.1", () => {
+    const prevRender = process.env.RENDER;
+    const prevHost = process.env.HOST;
+    try {
+      process.env.RENDER = "true";
+      process.env.HOST = "127.0.0.1";
+      assert.equal(loadConfig().host, "0.0.0.0");
+    } finally {
+      if (prevRender === undefined) delete process.env.RENDER;
+      else process.env.RENDER = prevRender;
+      if (prevHost === undefined) delete process.env.HOST;
+      else process.env.HOST = prevHost;
+    }
+  });
+
   it("renders [Customer Name] and Handlebars placeholders", () => {
     const rendered = renderMessageTemplate("Hello [Customer Name] ({{remark}})!", {
       name: "Chanchal",
