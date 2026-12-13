@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
+import path from "node:path";
 
 const RECONNECT_DELAYS_MS = [2000, 5000, 10000, 20000, 30000];
 
@@ -11,6 +12,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
     this.status = config.dryRun ? "dry_run" : "disconnected";
     this.qr = null;
     this.qrDataUrl = null;
+    this.pairingCode = null;
     this.user = null;
     this.lastError = null;
     this.reconnectAttempt = 0;
@@ -25,9 +27,88 @@ export class BaileysWhatsAppClient extends EventEmitter {
       connected: this.status === "connected" || this.status === "dry_run",
       dryRun: Boolean(this.config.dryRun),
       qrDataUrl: this.qrDataUrl,
+      pairingCode: this.pairingCode,
       user: this.user,
       lastError: this.lastError
     };
+  }
+
+  #cleanStaleAuthIfUnregistered() {
+    const credsPath = path.join(this.config.authDir, "creds.json");
+    if (!fs.existsSync(credsPath)) return false;
+
+    try {
+      const creds = JSON.parse(fs.readFileSync(credsPath, "utf8"));
+      // Unfinished pairing or logged-out leftover (creds.me set while registered=false)
+      // causes Baileys to attempt login instead of QR/pairing registration.
+      if (!creds?.registered && creds?.me) {
+        fs.rmSync(this.config.authDir, { recursive: true, force: true });
+        fs.mkdirSync(this.config.authDir, { recursive: true });
+        return true;
+      }
+      return false;
+    } catch {
+      fs.rmSync(this.config.authDir, { recursive: true, force: true });
+      fs.mkdirSync(this.config.authDir, { recursive: true });
+      return true;
+    }
+  }
+
+  async #resetForFreshPairing() {
+    this.manualDisconnect = true;
+    clearTimeout(this.reconnectTimer);
+    if (this.sock) {
+      try {
+        this.sock.end?.(undefined);
+      } catch {
+        // Ignore
+      }
+      this.sock = null;
+    }
+    fs.rmSync(this.config.authDir, { recursive: true, force: true });
+    fs.mkdirSync(this.config.authDir, { recursive: true });
+    this.reconnectAttempt = 0;
+    this.manualDisconnect = false;
+  }
+
+  async #waitUntilPairReady(timeoutMs = 15000) {
+    if (this.sock?.ws?.isOpen && (this.status === "qr_ready" || this.qr)) {
+      return;
+    }
+
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        this.off("state", onState);
+      };
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (this.sock?.ws?.isOpen) {
+          resolve();
+        } else {
+          reject(new Error("Timed out waiting for WhatsApp connection to open"));
+        }
+      }, timeoutMs);
+
+      const onState = (state) => {
+        if (settled) return;
+        if (state.status === "qr_ready" || (this.sock?.ws?.isOpen && state.status !== "connecting")) {
+          settled = true;
+          cleanup();
+          resolve();
+        } else if (state.status === "error" || state.status === "logged_out") {
+          settled = true;
+          cleanup();
+          reject(new Error(state.lastError || "WhatsApp connection failed"));
+        }
+      };
+
+      this.on("state", onState);
+    });
   }
 
   #setState(patch) {
@@ -87,19 +168,23 @@ export class BaileysWhatsAppClient extends EventEmitter {
       Browsers
     } = baileys;
 
-    this.#setState({ status: "connecting", lastError: null });
+    this.#setState({ status: "connecting", lastError: null, pairingCode: null });
+    this.#cleanStaleAuthIfUnregistered();
 
     const { state, saveCreds } = await useMultiFileAuthState(this.config.authDir);
     let version;
     try {
-      const latest = await fetchLatestBaileysVersion();
+      const latest = await Promise.race([
+        fetchLatestBaileysVersion({ signal: AbortSignal.timeout(3000) }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Version lookup timeout")), 3000))
+      ]);
       version = latest?.version;
     } catch {
       // Fallback to Baileys bundled WA Web version if version lookup is offline
       version = undefined;
     }
 
-    const logger = pino({ level: "silent" });
+    const logger = pino({ level: "warn" });
 
     const sock = makeWASocket({
       ...(version ? { version } : {}),
@@ -148,6 +233,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
           status: "connected",
           qr: null,
           qrDataUrl: null,
+          pairingCode: null,
           user: userInfo,
           lastError: null
         });
@@ -157,21 +243,24 @@ export class BaileysWhatsAppClient extends EventEmitter {
         const statusCode = lastDisconnect?.error?.output?.statusCode;
         const errorMsg = lastDisconnect?.error?.message || "Connection closed";
         const isLoggedOut = statusCode === DisconnectReason?.loggedOut || statusCode === 401;
+        const isBadSession = statusCode === DisconnectReason?.badSession || statusCode === 500;
 
         this.sock = null;
 
         if (this.manualDisconnect) {
-          this.#setState({ status: "disconnected", qr: null, qrDataUrl: null, user: null });
+          this.#setState({ status: "disconnected", qr: null, qrDataUrl: null, pairingCode: null, user: null });
           return;
         }
 
-        if (isLoggedOut) {
+        if (isLoggedOut || isBadSession) {
+          fs.rmSync(this.config.authDir, { recursive: true, force: true });
           this.#setState({
             status: "logged_out",
             qr: null,
             qrDataUrl: null,
+            pairingCode: null,
             user: null,
-            lastError: "WhatsApp session logged out. Scan QR or pair again."
+            lastError: "WhatsApp session expired or logged out. Click Connect WhatsApp or Get Code to link again."
           });
           return;
         }
@@ -225,15 +314,26 @@ export class BaileysWhatsAppClient extends EventEmitter {
 
     const digits = String(rawPhone || "").replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 15) {
-      throw new Error("Enter full phone number with country code (e.g. 919826012345)");
+      throw new Error("Enter 10-digit mobile number or full number with country code (e.g. 919826012345)");
     }
 
-    if (!this.sock) {
+    if (this.status === "connected" && this.sock?.authState?.creds?.registered) {
+      throw new Error("WhatsApp session is already paired/connected");
+    }
+
+    const needsFreshSocket =
+      !this.sock ||
+      !this.sock.ws?.isOpen ||
+      Boolean(this.sock.authState?.creds?.me && !this.sock.authState?.creds?.registered);
+
+    if (needsFreshSocket) {
+      await this.#resetForFreshPairing();
       await this.connect();
+      await this.#waitUntilPairReady(15000);
     }
 
-    if (!this.sock) {
-      throw new Error("WhatsApp socket is not initialized yet");
+    if (!this.sock || !this.sock.ws?.isOpen) {
+      throw new Error("WhatsApp socket could not open. Please try again.");
     }
 
     if (this.sock.authState?.creds?.registered) {
@@ -241,9 +341,10 @@ export class BaileysWhatsAppClient extends EventEmitter {
     }
 
     const normalized = digits.length === 10 ? `${this.config.defaultCountryCode}${digits}` : digits;
-    const code = await this.sock.requestPairingCode(normalized);
-    this.#setState({ status: "pairing_code_ready", lastError: null });
-    return { code, phone: normalized };
+    const rawCode = await this.sock.requestPairingCode(normalized);
+    const formattedCode = rawCode.length === 8 ? `${rawCode.slice(0, 4)}-${rawCode.slice(4)}` : rawCode;
+    this.#setState({ status: "pairing_code_ready", pairingCode: formattedCode, lastError: null });
+    return { code: formattedCode, rawCode, phone: normalized };
   }
 
   async verifyNumber(digits) {

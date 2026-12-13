@@ -202,13 +202,13 @@
           <div class="flex-1 w-full space-y-2">
             <p class="text-xs text-[#c5d3cb] font-medium">Option 1: WhatsApp &rarr; Linked Devices &rarr; Link a Device &rarr; QR Scan karein</p>
             <div class="pt-1">
-              <p class="text-xs text-[#95a49c] mb-1.5">Option 2: Phone Number se 8-digit Pairing Code lein (91 ke saath):</p>
+              <p class="text-xs text-[#95a49c] mb-1.5">Option 2: Phone Number se 8-digit Pairing Code lein (WhatsApp &rarr; Linked Devices &rarr; Link with phone number):</p>
               <div class="flex items-center gap-2">
                 <input
                   id="pairingPhoneInput"
                   type="tel"
-                  placeholder="919826012345"
-                  class="w-44 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#78877f] focus:outline-none"
+                  placeholder="10-digit ya 919826012345"
+                  class="w-48 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#78877f] focus:outline-none"
                 />
                 <button
                   id="requestPairingBtn"
@@ -218,7 +218,7 @@
                   Get Code
                 </button>
               </div>
-              <p id="pairingCodeDisplay" class="hidden mt-2 text-sm font-mono font-bold tracking-widest text-emerald-300"></p>
+              <p id="pairingCodeDisplay" class="hidden mt-2 inline-block px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-base font-mono font-bold tracking-widest text-emerald-300"></p>
             </div>
           </div>
         </div>
@@ -1513,6 +1513,11 @@ Team A1 City Mart 🛒`;
           waQrContainerEl.classList.add("hidden");
         }
 
+        if (waSessionState.pairingCode) {
+          pairingCodeDisplayEl.textContent = `Code: ${waSessionState.pairingCode}`;
+          pairingCodeDisplayEl.classList.remove("hidden");
+        }
+
         if (waSessionState.lastError) {
           waStatusHintEl.textContent = waSessionState.lastError;
         }
@@ -1660,17 +1665,27 @@ Team A1 City Mart 🛒`;
     });
 
     requestPairingBtn.addEventListener("click", async () => {
+      const phone = pairingPhoneInputEl.value.trim();
+      if (!phone) {
+        showToast("Kripya apna WhatsApp mobile number daalein.");
+        pairingPhoneInputEl.focus();
+        return;
+      }
+      requestPairingBtn.disabled = true;
+      requestPairingBtn.textContent = "Generating...";
       try {
-        const phone = pairingPhoneInputEl.value.trim();
         const res = await apiJson("/api/whatsapp/pairing-code", {
           method: "POST",
           body: JSON.stringify({ phone })
         });
-        pairingCodeDisplayEl.textContent = `Pairing Code: ${res.code}`;
+        pairingCodeDisplayEl.textContent = `Code: ${res.code}`;
         pairingCodeDisplayEl.classList.remove("hidden");
-        showToast(`Pairing code generated for +${res.phone}`);
+        showToast(`WhatsApp app mein Linked Devices -> Link with phone number mein ${res.code} daalein!`);
       } catch (err) {
         showToast(err.message);
+      } finally {
+        requestPairingBtn.disabled = false;
+        requestPairingBtn.textContent = "Get Code";
       }
     });
 
