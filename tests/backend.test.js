@@ -222,4 +222,28 @@ describe("Database & Campaign Automation", () => {
       db.close();
     }
   });
+
+  it("enforces APP_PASSWORD Basic Auth while keeping /api/health accessible for Render", async () => {
+    const { db, app } = createTestEnv({ appPassword: "secret-shop-password" });
+    const addr = await app.listen(0, "127.0.0.1");
+    const baseUrl = `http://${addr.address}:${addr.port}`;
+
+    try {
+      const unauthHealth = await fetch(`${baseUrl}/api/health`);
+      assert.equal(unauthHealth.status, 200);
+      assert.deepEqual(await unauthHealth.json(), { ok: true, authRequired: true });
+
+      const unauthCustomers = await fetch(`${baseUrl}/api/customers`);
+      assert.equal(unauthCustomers.status, 401);
+
+      const authHeader = `Basic ${Buffer.from("admin:secret-shop-password").toString("base64")}`;
+      const authCustomers = await fetch(`${baseUrl}/api/customers`, {
+        headers: { Authorization: authHeader }
+      });
+      assert.equal(authCustomers.status, 200);
+    } finally {
+      await app.close();
+      db.close();
+    }
+  });
 });

@@ -28,6 +28,7 @@ export function loadConfig(overrides = {}) {
     maxRetries: overrides.maxRetries ?? parseIntEnv("MAX_RETRIES", 2),
     verifyNumbersBeforeSend: overrides.verifyNumbersBeforeSend ?? (process.env.VERIFY_WHATSAPP_NUMBER !== "false"),
     dryRun: overrides.dryRun ?? (process.env.DRY_RUN === "true"),
+    appPassword: overrides.appPassword ?? (process.env.APP_PASSWORD || ""),
     logLevel: overrides.logLevel || process.env.LOG_LEVEL || "info"
   };
 }

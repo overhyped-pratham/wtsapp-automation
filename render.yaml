@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: a1-city-mart-whatsapp-sender
+    runtime: node
+    plan: starter
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: whatsapp-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /var/data
+      - key: DEFAULT_COUNTRY_CODE
+        value: "91"
+      - key: MIN_DELAY_MS
+        value: "4000"
+      - key: MAX_DELAY_MS
+        value: "9000"
+      - key: APP_PASSWORD
+        generateValue: true

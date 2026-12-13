@@ -1,8 +1,23 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
 const MAX_JSON_BODY_BYTES = 15 * 1024 * 1024;
+
+function isAuthorized(req, expectedPassword) {
+  if (!expectedPassword) return true;
+  const header = req.headers.authorization || "";
+  if (!header.startsWith("Basic ")) return false;
+
+  const decoded = Buffer.from(header.slice(6), "base64").toString("utf8");
+  const colonIdx = decoded.indexOf(":");
+  const suppliedPassword = colonIdx >= 0 ? decoded.slice(colonIdx + 1) : decoded;
+
+  const a = Buffer.from(suppliedPassword, "utf8");
+  const b = Buffer.from(expectedPassword, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
@@ -86,9 +101,30 @@ export function createApp({ config, db, whatsapp, campaignRunner, posterStore })
         res.writeHead(204, {
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type"
+          "Access-Control-Allow-Headers": "Content-Type,Authorization"
         });
         return res.end();
+      }
+
+      // Render health check must stay accessible even when APP_PASSWORD is enabled
+      if (method === "GET" && pathname === "/api/health") {
+        if (config.appPassword && !isAuthorized(req, config.appPassword)) {
+          return sendJson(res, 200, { ok: true, authRequired: true });
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          uptimeSec: Math.round(process.uptime()),
+          whatsapp: whatsapp.getState(),
+          activeCampaignId: campaignRunner.getActiveCampaignId()
+        });
+      }
+
+      if (!isAuthorized(req, config.appPassword)) {
+        res.writeHead(401, {
+          "WWW-Authenticate": 'Basic realm="A1 City Mart WhatsApp Sender"',
+          "Content-Type": "application/json; charset=utf-8"
+        });
+        return res.end(JSON.stringify({ error: "Authentication required" }));
       }
 
       // Static frontend entry
@@ -127,16 +163,6 @@ export function createApp({ config, db, whatsapp, campaignRunner, posterStore })
           sseClients.delete(res);
         });
         return;
-      }
-
-      // Health
-      if (method === "GET" && pathname === "/api/health") {
-        return sendJson(res, 200, {
-          ok: true,
-          uptimeSec: Math.round(process.uptime()),
-          whatsapp: whatsapp.getState(),
-          activeCampaignId: campaignRunner.getActiveCampaignId()
-        });
       }
 
       // WhatsApp Session routes
