@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A1 City Mart – WhatsApp Sender</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #111814;
+      color: #f3f5f4;
+    }
+
+    /* Custom sleek dark scrollbar matching screenshot */
+    textarea::-webkit-scrollbar,
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    textarea::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-track {
+      background: #1c2420;
+      border-radius: 6px;
+    }
+    textarea::-webkit-scrollbar-thumb,
+    ::-webkit-scrollbar-thumb {
+      background: #8a948e;
+      border-radius: 6px;
+      border: 2px solid #1c2420;
+    }
+    textarea::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a4b0a9;
+    }
+
+    .card-surface {
+      background-color: #18211c;
+      border: 1px solid #26332c;
+    }
+
+    .card-surface:hover {
+      border-color: #33453b;
+    }
+
+    .btn-send {
+      background-color: #25d366;
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .btn-send:hover {
+      background-color: #20bd5a;
+      transform: translateY(-1px);
+    }
+    .btn-send:active {
+      transform: scale(0.97);
+    }
+
+    .btn-dobara {
+      background-color: #6b726e;
+      color: #e5e9e7;
+      transition: all 0.15s ease;
+    }
+    .btn-dobara:hover {
+      background-color: #7c847f;
+    }
+    .btn-dobara:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="max-w-3xl mx-auto px-4 py-5 sm:px-6 sm:py-7">
+    <!-- Header Section -->
+    <header class="mb-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight text-white leading-tight">
+            A1 City Mart – WhatsApp Sender
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-[13.5px] text-[#9aa8a0] leading-relaxed">
+            Message neeche edit kar sakte ho. <strong class="font-semibold text-[#c5d1ca]">[Customer Name]</strong> apne aap naam se badal jayega. Send dabao &rarr; aapke logged-in WhatsApp se chat khulegi &rarr; bhejo &rarr; wapas aao.
+          </p>
+        </div>
+      </div>
+
+      <!-- Share / Export App Bar (Restriction-Free Sharing Anywhere) -->
+      <div class="mt-3.5 card-surface rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-[13px] font-semibold text-white flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+            Dusre Logon Ke Saath Share Karein (No Login / No Restriction)
+          </p>
+          <p class="text-[11px] text-[#8f9e96] mt-0.5 leading-snug">
+            Standalone HTML download karke WhatsApp par bhejein ya free host (Netlify/GitHub/Tiiny.host) karein — koi bhi apne phone pe bina login chala sakta hai.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="copyLinkBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#212e27] hover:bg-[#2a3b32] border border-[#32453b] text-[#dce7e1] text-xs font-medium transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            Copy Shareable Link
+          </button>
+          <button
+            id="downloadHtmlBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#25d366] hover:bg-[#20bd5a] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Download Standalone HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- Sender Account Setup Bar -->
+      <div class="mt-2.5 card-surface rounded-xl p-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs sm:text-[13px] font-semibold text-white">Sender Account Setup</span>
+              <span id="senderActiveBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+                Active Device WhatsApp
+              </span>
+            </div>
+            <p class="text-[11.5px] text-[#95a49c] mt-1 leading-relaxed">
+              <strong class="text-[#d3dfd8]">Jis WhatsApp number se aapke phone/browser mein WhatsApp logged-in hai, Send dabate hi message usi number se khulega aur jayega.</strong>
+              Agar phone mein <span class="text-emerald-300">WhatsApp</span> aur <span class="text-emerald-300">WhatsApp Business</span> dono hain, toh prompt aane par apna desired app chunein (ya desktop par <code class="text-emerald-300/90">web.whatsapp.com</code> par us number se login rakhein).
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input
+              id="senderPhoneInput"
+              type="tel"
+              placeholder="Apna Sender No. (Optional)"
+              aria-label="Apna Sender WhatsApp Number"
+              class="w-44 sm:w-48 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#78877f] focus:outline-none"
+            />
+            <button
+              id="saveSenderPhoneBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-[#223028] hover:bg-[#2b3d33] border border-[#34473d] text-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baileys Backend Automation Panel (1-Click Auto-Send) -->
+      <div id="backendPanel" class="mt-2.5 card-surface rounded-xl p-3.5 border-emerald-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs sm:text-[13.5px] font-semibold text-white">Baileys 1-Click Auto-Sender</span>
+              <span id="waStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">
+                Checking backend...
+              </span>
+            </div>
+            <p id="waStatusHint" class="text-[11.5px] text-[#95a49c] mt-1">
+              Ek baar QR scan karein, phir 1-Click mein sabhi customers ko message + poster direct WhatsApp se bhejein (bina chat khole!).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              id="retryBackendBtn"
+              type="button"
+              class="hidden px-3 py-1.5 rounded-lg bg-[#223028] hover:bg-[#2b3d33] border border-[#34473d] text-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Retry Backend
+            </button>
+            <button
+              id="waConnectBtn"
+              type="button"
+              class="hidden px-3 py-1.5 rounded-lg bg-[#25d366] hover:bg-[#20bd5a] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Connect WhatsApp
+            </button>
+            <button
+              id="waLogoutBtn"
+              type="button"
+              class="hidden px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors cursor-pointer"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- QR Code + Pairing Code Box -->
+        <div id="waAuthBox" class="hidden mt-3 pt-3 border-t border-[#25332b] flex flex-col sm:flex-row items-center gap-4">
+          <div id="waQrContainer" class="hidden bg-white p-2 rounded-xl shrink-0">
+            <img id="waQrImage" src="" alt="WhatsApp QR Code" class="w-40 h-40 block" />
+          </div>
+          <div class="flex-1 w-full space-y-2">
+            <p class="text-xs text-[#c5d3cb] font-medium">Option 1: WhatsApp &rarr; Linked Devices &rarr; Link a Device &rarr; QR Scan karein</p>
+            <div class="pt-1">
+              <p class="text-xs text-[#95a49c] mb-1.5">Option 2: Phone Number se 8-digit Pairing Code lein (91 ke saath):</p>
+              <div class="flex items-center gap-2">
+                <input
+                  id="pairingPhoneInput"
+                  type="tel"
+                  placeholder="919826012345"
+                  class="w-44 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#78877f] focus:outline-none"
+                />
+                <button
+                  id="requestPairingBtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-[#223028] hover:bg-[#2b3d33] border border-[#34473d] text-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Get Code
+                </button>
+              </div>
+              <p id="pairingCodeDisplay" class="hidden mt-2 text-sm font-mono font-bold tracking-widest text-emerald-300"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Campaign Queue Controls -->
+        <div id="campaignControlsBox" class="hidden mt-3 pt-3 border-t border-[#25332b] flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs text-[#b5c2ba]">
+              <label for="delayRangeSelect" class="font-medium">Delay:</label>
+              <select
+                id="delayRangeSelect"
+                class="bg-[#121915] border border-[#2a3830] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none"
+              >
+                <option value="3000-6000">Fast (3-6 sec)</option>
+                <option value="4000-9000" selected>Safe (4-9 sec)</option>
+                <option value="8000-15000">Extra Safe (8-15 sec)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="startCampaignBtn"
+                type="button"
+                class="px-4 py-2 rounded-lg bg-[#25d366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+              >
+                1-Click Send All Pending
+              </button>
+              <button
+                id="pauseCampaignBtn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Pause
+              </button>
+              <button
+                id="resumeCampaignBtn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Resume
+              </button>
+              <button
+                id="cancelCampaignBtn"
+                type="button"
+                class="hidden px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div id="campaignProgressBox" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-[11.5px] text-[#b5c2ba]">
+              <span id="campaignProgressLabel">Campaign running...</span>
+              <span id="campaignProgressStats" class="font-mono">0 / 0</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#111814] overflow-hidden border border-[#26332c]">
+              <div id="campaignProgressBar" class="h-full bg-[#25d366] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editable Message Template Box -->
+    <section class="mb-4">
+      <div class="relative rounded-xl border border-[#2a3830] bg-[#161e1a] shadow-inner focus-within:border-[#3e5447] transition-colors">
+        <textarea
+          id="messageTemplate"
+          rows="7"
+          aria-label="WhatsApp Message Template"
+          class="w-full bg-transparent text-[#f0f4f2] text-[15px] leading-relaxed p-4 rounded-xl focus:outline-none resize-y"
+        ></textarea>
+      </div>
+      <div class="flex items-center justify-between mt-1.5 px-1 text-[11.5px] text-[#839189]">
+        <span>Tip: <code class="text-emerald-400/90">[Customer Name]</code> har customer ke naam se auto-replace hoga.</span>
+        <button
+          id="resetTemplateBtn"
+          type="button"
+          class="text-[#9aa8a0] hover:text-white underline underline-offset-2 transition-colors"
+        >
+          Default Message
+        </button>
+      </div>
+    </section>
+
+    <!-- Promotional Poster Upload & Persistent Card (Upload Image for All) -->
+    <section class="mb-4 card-surface rounded-xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-[15px] font-semibold text-white">
+            Promotional Poster (Sabhi ke liye)
+          </h2>
+          <span
+            id="posterActiveBadge"
+            class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+          >
+            Active for All Customers &#10003;
+          </span>
+        </div>
+
+        <!-- Send Mode Toggle when Poster is uploaded -->
+        <div id="sendModeWrapper" class="hidden items-center gap-1.5 bg-[#121915] p-1 rounded-lg border border-[#26332c] text-[11.5px]">
+          <button
+            id="modeAutoShareBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-md font-medium bg-emerald-600 text-white transition-colors"
+          >
+            Share Poster + Text
+          </button>
+          <button
+            id="modeDirectChatBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-md font-medium text-[#9aa8a0] hover:text-white transition-colors"
+          >
+            Direct Chat (Text)
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Upload State -->
+      <div id="posterUploadZone">
+        <label
+          for="posterInput"
+          class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full py-4 px-4 rounded-xl border-2 border-dashed border-[#2e4036] hover:border-emerald-500/60 bg-[#141c18] hover:bg-[#19241e] cursor-pointer transition-all text-center sm:text-left"
+        >
+          <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-emerald-300">
+              Upload Promotional Poster (Ek baar select karein)
+            </p>
+            <p class="text-xs text-[#8d9c94] mt-0.5">
+              Ek baar upload karne par ye sabhi 100 customers ke liye save rahega — baar-baar select nahi karna padega.
+            </p>
+          </div>
+          <span class="shrink-0 px-3.5 py-1.5 rounded-lg bg-[#25d366] text-white text-xs font-semibold shadow-sm">
+            Choose Image
+          </span>
+        </label>
+      </div>
+
+      <!-- Uploaded Poster Preview State -->
+      <div id="posterPreviewZone" class="hidden flex-col sm:flex-row items-start sm:items-center gap-3.5 bg-[#131a16] border border-[#26352d] rounded-xl p-3">
+        <img
+          id="posterThumbnail"
+          src=""
+          alt="Uploaded Promotional Poster"
+          class="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg border border-[#32453b] bg-[#0e1411] shrink-0"
+        />
+        <div class="flex-1 min-w-0 space-y-2 w-full">
+          <div>
+            <p id="posterFileName" class="text-xs sm:text-sm font-medium text-white truncate">
+              promotional-poster.jpg
+            </p>
+            <p class="text-[11.5px] text-[#8d9c94]">
+              Saved in browser &bull; Sabhi customers par automatically apply hoga
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copyPosterBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Copy Poster Image
+            </button>
+
+            <label
+              for="posterInput"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#222f28] hover:bg-[#2b3b32] border border-[#34473d] text-[#d5e0da] text-xs font-medium cursor-pointer transition-colors"
+            >
+              Change Image
+            </label>
+
+            <button
+              id="removePosterBtn"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium transition-colors cursor-pointer"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <input id="posterInput" type="file" accept="image/*" class="hidden" />
+
+      <!-- Clear Instructions Banner under Poster Preview -->
+      <div class="mt-2.5 pt-2.5 border-t border-[#233029] text-[12px] text-[#95a49c] space-y-1 leading-relaxed">
+        <p id="statusNotice">
+          <strong class="text-[#c5d3cb]">Mobile (Chrome/Safari):</strong> 'Send' dabane par agar Web Share supported hai toh Poster + Message ek saath share hoga, ya direct chat khulegi (message clipboard par auto-copy ho jayega — bas paste + attach karein).
+        </p>
+        <p>
+          <strong class="text-[#c5d3cb]">Desktop (WhatsApp Web):</strong> 'Send' dabane par direct customer ki WhatsApp chat khulegi aur message pre-fill hoga; poster ko <span class="text-emerald-400 font-medium">Copy Poster Image</span> se copy karke chat mein <kbd class="px-1.5 py-0.5 text-[10.5px] bg-[#222e27] border border-[#33443a] rounded">Ctrl+V</kbd> (paste) kar sakte hain!
+        </p>
+      </div>
+    </section>
+
+    <!-- Search Input & Add New Contact Toggle -->
+    <section class="mb-3 flex items-center gap-2">
+      <div class="relative flex-1">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Naam ya number search karo"
+          autocomplete="off"
+          class="w-full bg-[#17201b] border border-[#28362e] focus:border-[#3e5447] rounded-xl px-4 py-3 text-[15px] text-white placeholder-[#7f8d85] focus:outline-none transition-colors"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          title="Search clear karein"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs bg-[#26332c] hover:bg-[#324239] text-[#cbd5cf] px-2.5 py-1 rounded-lg transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+      <button
+        id="toggleAddContactBtn"
+        type="button"
+        class="shrink-0 bg-[#1d2922] hover:bg-[#26362d] border border-[#2f4237] text-emerald-300 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+      >
+        + Add Number
+      </button>
+    </section>
+
+    <!-- Collapsible Manual Add Contact Form -->
+    <section id="addContactForm" class="hidden mb-4 card-surface rounded-xl p-3.5">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="newContactName"
+          type="text"
+          placeholder="Customer Name (e.g. Rahul Sharma)"
+          class="flex-1 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-2 text-sm text-white placeholder-[#78877f] focus:outline-none"
+        />
+        <input
+          id="newContactPhone"
+          type="tel"
+          placeholder="10-digit Mobile Number"
+          class="sm:w-48 bg-[#121915] border border-[#2a3830] focus:border-emerald-500/60 rounded-lg px-3 py-2 text-sm text-white placeholder-[#78877f] focus:outline-none"
+        />
+        <button
+          id="saveNewContactBtn"
+          type="button"
+          class="px-4 py-2 rounded-lg bg-[#25d366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+        >
+          Save Contact
+        </button>
+      </div>
+    </section>
+
+    <!-- Progress Counter & Filter Pills Bar -->
+    <section class="mb-4 flex flex-wrap items-center justify-between gap-2.5 text-[13.5px]">
+      <div class="flex items-center gap-3">
+        <span id="progressCounter" class="font-medium text-[#b5c2ba]">0 / 100 bhej diye</span>
+        <button
+          id="resetProgressBtn"
+          type="button"
+          class="text-xs text-[#839189] hover:text-rose-300 underline underline-offset-2 transition-colors cursor-pointer"
+        >
+          Reset count
+        </button>
+      </div>
+
+      <!-- Status Filter Pills: All / Pending / Sent -->
+      <div class="flex items-center gap-1.5 bg-[#161e1a] p-1 rounded-xl border border-[#26332c] text-xs">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-pill px-3 py-1 rounded-lg font-semibold bg-[#25d366] text-white transition-colors cursor-pointer"
+        >
+          All (100)
+        </button>
+        <button
+          type="button"
+          data-filter="pending"
+          class="filter-pill px-3 py-1 rounded-lg font-medium text-[#9aa8a0] hover:text-white transition-colors cursor-pointer"
+        >
+          Pending
+        </button>
+        <button
+          type="button"
+          data-filter="sent"
+          class="filter-pill px-3 py-1 rounded-lg font-medium text-[#9aa8a0] hover:text-white transition-colors cursor-pointer"
+        >
+          Sent
+        </button>
+      </div>
+    </section>
+
+    <!-- Customer List Container -->
+    <main id="customerList" class="space-y-2.5 pb-12" aria-live="polite"></main>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-12 card-surface rounded-xl">
+      <p class="text-[#9aa8a0] text-sm">Koi customer nahi mila. Doosra naam ya number try karein.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#1f2c25] border border-emerald-500/40 text-emerald-100 text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl text-center max-w-[92vw]"
+  ></div>
+
+  <script>
+    // Embedded configuration (automatically populated when exported as Standalone HTML)
+    const EMBEDDED_CONFIG = {
+      posterDataUrl: null,
+      posterName: "promotional-poster.jpg",
+      template: null,
+      senderPhone: "",
+      customContacts: []
+    };
+
+    // Complete 100 contacts extracted from the two A1 City Mart customer sheets
+    const DEFAULT_CUSTOMERS = [
+      { id: 1, phone: "9301904923", name: "Chanchal", remark: "N/A" },
+      { id: 2, phone: "9109061437", name: "Chanchal", remark: "Out of Indore" },
+      { id: 3, phone: "8878122960", name: "Charu Lata", remark: "Visit" },
+      { id: 4, phone: "9753288655", name: "Chhagan Chohan", remark: "N/A" },
+      { id: 5, phone: "9301694097", name: "Chintamani", remark: "Power off" },
+      { id: 6, phone: "9301695097", name: "Chintamani", remark: "Power off" },
+      { id: 7, phone: "7375011111", name: "Chirag", remark: "Busy hai abhi" },
+      { id: 8, phone: "9754479471", name: "Chitra Deshmukh", remark: "Karenge visit" },
+      { id: 9, phone: "9977399064", name: "Deepak", remark: "Busy call" },
+      { id: 10, phone: "9826061379", name: "Deepak Jain", remark: "Busy hai vish" },
+      { id: 11, phone: "9893129801", name: "Deepak Joshi", remark: "Incoming off" },
+      { id: 12, phone: "9993447267", name: "Deepak Joshi", remark: "Not answer" },
+      { id: 13, phone: "9691884273", name: "Deepak Sugandhi", remark: "Call cut" },
+      { id: 14, phone: "9916343519", name: "Deepesh Verma", remark: "Out of Indore" },
+      { id: 15, phone: "8435882626", name: "Dev Sharma", remark: "Call hold" },
+      { id: 16, phone: "9552238686", name: "Devdas Shinde", remark: "Out of Indore" },
+      { id: 17, phone: "9039556490", name: "Devendra", remark: "N/A" },
+      { id: 18, phone: "9407152296", name: "Devendra Joshi", remark: "Not answer" },
+      { id: 19, phone: "9425320314", name: "Devendra Kumar", remark: "Not answer" },
+      { id: 20, phone: "9893382606", name: "Dhurv", remark: "Call cut" },
+      { id: 21, phone: "9926020352", name: "Dilip", remark: "Busy" },
+      { id: 22, phone: "6266657152", name: "Dinesh Gujjar", remark: "Power off" },
+      { id: 23, phone: "9826315553", name: "Dinesh", remark: "N/A" },
+      { id: 24, phone: "8949208327", name: "Dipesh Kumar", remark: "Busy" },
+      { id: 25, phone: "9825010923", name: "Disha", remark: "Karte hai visit" },
+      { id: 26, phone: "9424862812", name: "Divya Mittal", remark: "Call cut" },
+      { id: 27, phone: "9752548877", name: "Divyaraj", remark: "Visit soon" },
+      { id: 28, phone: "9111784248", name: "Diya", remark: "Busy" },
+      { id: 29, phone: "9977406786", name: "Dr Yukti Chohan", remark: "Busy" },
+      { id: 30, phone: "9826014743", name: "Dr. Lubhana", remark: "Call cut" },
+      { id: 31, phone: "6263909869", name: "Durgesh", remark: "Power off" },
+      { id: 32, phone: "9300142569", name: "Durgesh Patidar", remark: "N/A" },
+      { id: 33, phone: "9826955300", name: "Dwarkesh Gupta", remark: "Busy" },
+      { id: 34, phone: "9303330364", name: "G N Kadam", remark: "Call cut" },
+      { id: 35, phone: "8225988987", name: "Gaarvi Gupta", remark: "Bahar hai" },
+      { id: 36, phone: "9826064803", name: "Ganesh Jayshwal", remark: "Visit soon" },
+      { id: 37, phone: "9644992229", name: "Gopal", remark: "N/A" },
+      { id: 38, phone: "8319413205", name: "Goutam", remark: "Call cut" },
+      { id: 39, phone: "9827559191", name: "Govind", remark: "Busy" },
+      { id: 40, phone: "8770581778", name: "Govind", remark: "N/A" },
+      { id: 41, phone: "8236088806", name: "Gulshan Thakur", remark: "Busy" },
+      { id: 42, phone: "9039540858", name: "Gurpreet", remark: "Switch off" },
+      { id: 43, phone: "9111006662", name: "Happy Mart", remark: "N/A" },
+      { id: 44, phone: "8959131313", name: "Harjeet", remark: "Busy" },
+      { id: 45, phone: "7000390160", name: "Harjeet Kaur", remark: "Switch off" },
+      { id: 46, phone: "626559352", name: "Harsh", remark: "Busy" },
+      { id: 47, phone: "7869371142", name: "Harsh Agrwal", remark: "Busy" },
+      { id: 48, phone: "9977777378", name: "Harsh Vardhan Mehta", remark: "N/A" },
+      { id: 49, phone: "9753256662", name: "Harsh Yadav", remark: "Busy" },
+      { id: 50, phone: "7828499625", name: "Harshit", remark: "N/A" },
+      { id: 51, phone: "9575341584", name: "Himanshu Mishra", remark: "Busy" },
+      { id: 52, phone: "7974462604", name: "Himanshu Shukla", remark: "N/A" },
+      { id: 53, phone: "9617012809", name: "Hitesh", remark: "Busy" },
+      { id: 54, phone: "9174347336", name: "Hitesh", remark: "N/A" },
+      { id: 55, phone: "8109188107", name: "Honey", remark: "N/A" },
+      { id: 56, phone: "8982625645", name: "Isha", remark: "N/A" },
+      { id: 57, phone: "9669604607", name: "Isha", remark: "N/A" },
+      { id: 58, phone: "6265094205", name: "Jaydeep", remark: "Power off" },
+      { id: 59, phone: "8358886946", name: "Jia", remark: "Busy" },
+      { id: 60, phone: "9179680917", name: "Jivan", remark: "Puchna hai" },
+      { id: 61, phone: "9644036663", name: "Jyoti", remark: "Bahar hai" },
+      { id: 62, phone: "8182868515", name: "Jyoti Mishra", remark: "Busy" },
+      { id: 63, phone: "6268400490", name: "Kabir", remark: "Call cut" },
+      { id: 64, phone: "9009266580", name: "Kalash", remark: "Power off" },
+      { id: 65, phone: "9754588371", name: "Kamlesh Gupta", remark: "N/A" },
+      { id: 66, phone: "9630378027", name: "Kanti", remark: "Incoming off" },
+      { id: 67, phone: "7566777688", name: "Kapil", remark: "N/A" },
+      { id: 68, phone: "9754979794", name: "Karan", remark: "Busy" },
+      { id: 69, phone: "9752787977", name: "Karan Rathor", remark: "Call cut" },
+      { id: 70, phone: "9754979794", name: "Karan Solanki", remark: "Not answer" },
+      { id: 71, phone: "6266611277", name: "Kavishwani", remark: "Not answer" },
+      { id: 72, phone: "8827224803", name: "Kavita", remark: "Busy" },
+      { id: 73, phone: "9399233320", name: "Kavy Patidar", remark: "Out of Indore" },
+      { id: 74, phone: "895984009", name: "Khooshboo", remark: "Visit soon" },
+      { id: 75, phone: "8959840990", name: "Khushboo Gupta", remark: "Call cut" },
+      { id: 76, phone: "9827094694", name: "Khushi", remark: "Busy" },
+      { id: 77, phone: "9669619707", name: "Khushi Sohni", remark: "Busy hai abhi" },
+      { id: 78, phone: "9238213972", name: "Kiran Gaud", remark: "Visit soon" },
+      { id: 79, phone: "8889659145", name: "Kiran", remark: "N/A" },
+      { id: 80, phone: "9893025099", name: "KK Yadav", remark: "Busy" },
+      { id: 81, phone: "9425313797", name: "Komal", remark: "Power off" },
+      { id: 82, phone: "9425953769", name: "Kranti Kumar Sharma", remark: "Incoming off" },
+      { id: 83, phone: "8827998107", name: "Krishna", remark: "Call cut" },
+      { id: 84, phone: "7389774110", name: "Kshitija", remark: "N/A" },
+      { id: 85, phone: "9826028349", name: "Kunal", remark: "Visit soon" },
+      { id: 86, phone: "9826316533", name: "Lalit Pawar", remark: "Busy" },
+      { id: 87, phone: "6261192508", name: "Laya Singh", remark: "Busy" },
+      { id: 88, phone: "9755125226", name: "Leena Bhale", remark: "Call cut" },
+      { id: 89, phone: "9826060655", name: "Lina Goyal", remark: "Incoming off" },
+      { id: 90, phone: "8889607722", name: "Lokendra", remark: "Busy" },
+      { id: 91, phone: "8962188098", name: "Lokesh", remark: "Out of Indore" },
+      { id: 92, phone: "7828989428", name: "Madhuri", remark: "Busy" },
+      { id: 93, phone: "8349990638", name: "Mahaveer Bora", remark: "Out of Indore" },
+      { id: 94, phone: "8878859366", name: "Mahesh", remark: "Puchna hai" },
+      { id: 95, phone: "9425486523", name: "Mahesh Kumar", remark: "Soon visit" },
+      { id: 96, phone: "8962447912", name: "Mahesh Pal", remark: "Power off" },
+      { id: 97, phone: "6260289233", name: "Mahi", remark: "Visit soon" },
+      { id: 98, phone: "9399643610", name: "Mahipal Singh", remark: "Power off" },
+      { id: 99, phone: "9893519021", name: "Manish", remark: "Call cut" },
+      { id: 100, phone: "9993999034", name: "Manish", remark: "Busy" }
+    ];
+
+    const DEFAULT_TEMPLATE = `Hello [Customer Name] ji! 👋
+
+A1 City Mart ki taraf se namaskar! 😊
+
+Umeed hai aap acche honge. Hum aapke saath ek achhi khabar share karna chahte hain.
+
+Kripya hamara latest update ek baar zaroor dekhein. Aapka bharosa aur saath hamare liye bahut maayne rakhta hai.
+
+Dhanyavaad!
+Team A1 City Mart 🛒`;
+
+    const STORAGE_SENT_KEY = "a1_city_mart_sent_ids_v1";
+    const STORAGE_TEMPLATE_KEY = "a1_city_mart_template_v1";
+    const STORAGE_CUSTOM_CONTACTS_KEY = "a1_city_mart_custom_contacts_v1";
+    const STORAGE_POSTER_DATA_KEY = "a1_city_mart_poster_dataurl_v1";
+    const STORAGE_POSTER_NAME_KEY = "a1_city_mart_poster_name_v1";
+    const STORAGE_SEND_MODE_KEY = "a1_city_mart_send_mode_v1";
+    const STORAGE_SENDER_PHONE_KEY = "a1_city_mart_sender_phone_v1";
+
+    // Application state
+    let customers = [...DEFAULT_CUSTOMERS];
+    let sentIds = new Set();
+    let selectedPosterFile = null;
+    let selectedPosterDataUrl = null;
+    let selectedPosterName = "promotional-poster.jpg";
+    let sendMode = "share"; // 'share' (Web Share API with image+text on mobile) or 'direct' (wa.me direct chat)
+    let activeFilter = "all"; // 'all' | 'pending' | 'sent'
+    let confirmResetArmed = false;
+    let resetConfirmTimer = null;
+    let backendAvailable = false;
+    let waSessionState = { status: "disconnected", connected: false };
+    let activeCampaign = null;
+    let sseSource = null;
+
+    const API_BASE = window.location.protocol.startsWith("http") ? "" : "http://127.0.0.1:3000";
+
+    // Backend DOM Elements
+    const backendPanelEl = document.getElementById("backendPanel");
+    const waStatusBadgeEl = document.getElementById("waStatusBadge");
+    const waStatusHintEl = document.getElementById("waStatusHint");
+    const retryBackendBtn = document.getElementById("retryBackendBtn");
+    const waConnectBtn = document.getElementById("waConnectBtn");
+    const waLogoutBtn = document.getElementById("waLogoutBtn");
+    const waAuthBoxEl = document.getElementById("waAuthBox");
+    const waQrContainerEl = document.getElementById("waQrContainer");
+    const waQrImageEl = document.getElementById("waQrImage");
+    const pairingPhoneInputEl = document.getElementById("pairingPhoneInput");
+    const requestPairingBtn = document.getElementById("requestPairingBtn");
+    const pairingCodeDisplayEl = document.getElementById("pairingCodeDisplay");
+    const campaignControlsBoxEl = document.getElementById("campaignControlsBox");
+    const delayRangeSelectEl = document.getElementById("delayRangeSelect");
+    const startCampaignBtn = document.getElementById("startCampaignBtn");
+    const pauseCampaignBtn = document.getElementById("pauseCampaignBtn");
+    const resumeCampaignBtn = document.getElementById("resumeCampaignBtn");
+    const cancelCampaignBtn = document.getElementById("cancelCampaignBtn");
+    const campaignProgressBoxEl = document.getElementById("campaignProgressBox");
+    const campaignProgressLabelEl = document.getElementById("campaignProgressLabel");
+    const campaignProgressStatsEl = document.getElementById("campaignProgressStats");
+    const campaignProgressBarEl = document.getElementById("campaignProgressBar");
+
+    // DOM Elements
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const downloadHtmlBtn = document.getElementById("downloadHtmlBtn");
+    const senderPhoneInputEl = document.getElementById("senderPhoneInput");
+    const saveSenderPhoneBtn = document.getElementById("saveSenderPhoneBtn");
+    const senderActiveBadgeEl = document.getElementById("senderActiveBadge");
+    const messageTemplateEl = document.getElementById("messageTemplate");
+    const resetTemplateBtn = document.getElementById("resetTemplateBtn");
+    const posterInputEl = document.getElementById("posterInput");
+    const posterUploadZoneEl = document.getElementById("posterUploadZone");
+    const posterPreviewZoneEl = document.getElementById("posterPreviewZone");
+    const posterThumbnailEl = document.getElementById("posterThumbnail");
+    const posterFileNameEl = document.getElementById("posterFileName");
+    const posterActiveBadgeEl = document.getElementById("posterActiveBadge");
+    const sendModeWrapperEl = document.getElementById("sendModeWrapper");
+    const modeAutoShareBtn = document.getElementById("modeAutoShareBtn");
+    const modeDirectChatBtn = document.getElementById("modeDirectChatBtn");
+    const copyPosterBtn = document.getElementById("copyPosterBtn");
+    const removePosterBtn = document.getElementById("removePosterBtn");
+    const statusNoticeEl = document.getElementById("statusNotice");
+    const searchInputEl = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const toggleAddContactBtn = document.getElementById("toggleAddContactBtn");
+    const addContactFormEl = document.getElementById("addContactForm");
+    const newContactNameEl = document.getElementById("newContactName");
+    const newContactPhoneEl = document.getElementById("newContactPhone");
+    const saveNewContactBtn = document.getElementById("saveNewContactBtn");
+    const progressCounterEl = document.getElementById("progressCounter");
+    const resetProgressBtn = document.getElementById("resetProgressBtn");
+    const filterPillBtns = document.querySelectorAll(".filter-pill");
+    const customerListEl = document.getElementById("customerList");
+    const emptyStateEl = document.getElementById("emptyState");
+    const toastEl = document.getElementById("toast");
+
+    // Convert DataURL back into a File object so Web Share API works even after page reload
+    function dataURLtoFile(dataUrl, filename) {
+      try {
+        const arr = dataUrl.split(",");
+        const mimeMatch = arr[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        return new File([u8arr], filename, { type: mime });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Compress image via Canvas so it safely fits in localStorage (< ~600KB) while remaining crisp
+    function compressImageToDataURL(file, maxDim = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("File read failed"));
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Image decode failed"));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Load persisted state from localStorage safely (falling back to EMBEDDED_CONFIG if exported)
+    function loadState() {
+      try {
+        const savedCustom = localStorage.getItem(STORAGE_CUSTOM_CONTACTS_KEY);
+        if (savedCustom) {
+          const parsedCustom = JSON.parse(savedCustom);
+          if (Array.isArray(parsedCustom) && parsedCustom.length > 0) {
+            customers = [...DEFAULT_CUSTOMERS, ...parsedCustom];
+          }
+        } else if (Array.isArray(EMBEDDED_CONFIG.customContacts) && EMBEDDED_CONFIG.customContacts.length > 0) {
+          customers = [...DEFAULT_CUSTOMERS, ...EMBEDDED_CONFIG.customContacts];
+        }
+      } catch (e) {
+        console.warn("Could not read custom contacts:", e);
+      }
+
+      try {
+        const savedSent = localStorage.getItem(STORAGE_SENT_KEY);
+        if (savedSent) {
+          const parsed = JSON.parse(savedSent);
+          if (Array.isArray(parsed)) {
+            sentIds = new Set(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Could not read sent IDs from storage:", e);
+      }
+
+      try {
+        const savedTemplate = localStorage.getItem(STORAGE_TEMPLATE_KEY);
+        if (savedTemplate !== null) {
+          messageTemplateEl.value = savedTemplate;
+        } else if (EMBEDDED_CONFIG.template) {
+          messageTemplateEl.value = EMBEDDED_CONFIG.template;
+        } else {
+          messageTemplateEl.value = DEFAULT_TEMPLATE;
+        }
+      } catch (e) {
+        messageTemplateEl.value = EMBEDDED_CONFIG.template || DEFAULT_TEMPLATE;
+      }
+
+      try {
+        const savedSender = localStorage.getItem(STORAGE_SENDER_PHONE_KEY);
+        const initialSender = savedSender !== null ? savedSender : (EMBEDDED_CONFIG.senderPhone || "");
+        if (initialSender) {
+          senderPhoneInputEl.value = initialSender;
+          senderActiveBadgeEl.textContent = `Sender: +91 ${initialSender.replace(/^91/, "")}`;
+        }
+      } catch (e) {
+        // Ignore
+      }
+
+      try {
+        const savedMode = localStorage.getItem(STORAGE_SEND_MODE_KEY);
+        if (savedMode === "direct" || savedMode === "share") {
+          sendMode = savedMode;
+        }
+      } catch (e) {
+        // Ignore
+      }
+
+      try {
+        const savedPoster = localStorage.getItem(STORAGE_POSTER_DATA_KEY);
+        const savedPosterName = localStorage.getItem(STORAGE_POSTER_NAME_KEY);
+        const activePosterData = savedPoster || EMBEDDED_CONFIG.posterDataUrl;
+        const activePosterName = savedPoster ? (savedPosterName || "promotional-poster.jpg") : (EMBEDDED_CONFIG.posterName || "promotional-poster.jpg");
+
+        if (activePosterData) {
+          selectedPosterDataUrl = activePosterData;
+          selectedPosterName = activePosterName;
+          selectedPosterFile = dataURLtoFile(selectedPosterDataUrl, selectedPosterName);
+        }
+      } catch (e) {
+        console.warn("Could not read saved poster:", e);
+      }
+    }
+
+    function saveSentState() {
+      try {
+        localStorage.setItem(STORAGE_SENT_KEY, JSON.stringify(Array.from(sentIds)));
+      } catch (e) {
+        console.warn("Could not save sent IDs:", e);
+      }
+    }
+
+    function saveTemplateState() {
+      try {
+        localStorage.setItem(STORAGE_TEMPLATE_KEY, messageTemplateEl.value);
+      } catch (e) {
+        console.warn("Could not save template:", e);
+      }
+    }
+
+    function saveCustomContacts() {
+      try {
+        const customOnly = customers.filter((c) => c.id > DEFAULT_CUSTOMERS.length);
+        localStorage.setItem(STORAGE_CUSTOM_CONTACTS_KEY, JSON.stringify(customOnly));
+      } catch (e) {
+        console.warn("Could not save custom contacts:", e);
+      }
+    }
+
+    // Update Poster UI based on whether a poster is active
+    function updatePosterUI() {
+      const hasPoster = Boolean(selectedPosterDataUrl);
+      posterUploadZoneEl.classList.toggle("hidden", hasPoster);
+      posterPreviewZoneEl.classList.toggle("hidden", !hasPoster);
+      posterPreviewZoneEl.classList.toggle("flex", hasPoster);
+      posterActiveBadgeEl.classList.toggle("hidden", !hasPoster);
+      sendModeWrapperEl.classList.toggle("hidden", !hasPoster);
+      sendModeWrapperEl.classList.toggle("inline-flex", hasPoster);
+
+      if (hasPoster) {
+        posterThumbnailEl.src = selectedPosterDataUrl;
+        posterFileNameEl.textContent = selectedPosterName;
+      } else {
+        posterThumbnailEl.src = "";
+      }
+
+      // Update toggle styling
+      if (sendMode === "share") {
+        modeAutoShareBtn.className = "px-2.5 py-1 rounded-md font-medium bg-emerald-600 text-white transition-colors cursor-pointer";
+        modeDirectChatBtn.className = "px-2.5 py-1 rounded-md font-medium text-[#9aa8a0] hover:text-white transition-colors cursor-pointer";
+      } else {
+        modeDirectChatBtn.className = "px-2.5 py-1 rounded-md font-medium bg-emerald-600 text-white transition-colors cursor-pointer";
+        modeAutoShareBtn.className = "px-2.5 py-1 rounded-md font-medium text-[#9aa8a0] hover:text-white transition-colors cursor-pointer";
+      }
+    }
+
+    // Show non-blocking toast message
+    let toastTimeout = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0");
+      toastEl.classList.add("opacity-100");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove("opacity-100");
+        toastEl.classList.add("opacity-0");
+      }, 2800);
+    }
+
+    // Copy text fallback using execCommand
+    function copyTextFallback(text) {
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      } catch (e) {
+        // Ignore clipboard errors silently
+      }
+    }
+
+    // Copy poster image to clipboard as PNG for 1-click Ctrl+V paste on Desktop WhatsApp Web
+    async function copyPosterImageToClipboard() {
+      if (!selectedPosterDataUrl) return;
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) {
+          showToast("Is browser mein direct image copy supported nahi hai — Send dabakar attach karein.");
+          return;
+        }
+        // Convert image to PNG blob (ClipboardItem requires image/png)
+        const pngBlob = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob((blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error("PNG blob conversion failed"));
+            }, "image/png");
+          };
+          img.onerror = reject;
+          img.src = selectedPosterDataUrl;
+        });
+
+        await navigator.clipboard.write([
+          new ClipboardItem({ "image/png": pngBlob })
+        ]);
+        showToast("Poster image copy ho gayi! Ab WhatsApp chat mein Ctrl+V (Paste) karein.");
+      } catch (err) {
+        showToast("Direct image copy fail hua — Send dabakar poster attach karein.");
+      }
+    }
+
+    // Replace [Customer Name] placeholder dynamically
+    function buildPersonalizedMessage(customerName) {
+      const template = messageTemplateEl.value || DEFAULT_TEMPLATE;
+      return template.replace(/\[Customer Name\]/gi, customerName.trim());
+    }
+
+    // Update counter text and filter pill counts
+    function updateProgress() {
+      const total = customers.length;
+      const sentCount = sentIds.size;
+      const pendingCount = Math.max(0, total - sentCount);
+
+      progressCounterEl.textContent = `${sentCount} / ${total} bhej diye`;
+
+      filterPillBtns.forEach((btn) => {
+        const type = btn.getAttribute("data-filter");
+        if (type === "all") btn.textContent = `All (${total})`;
+        if (type === "pending") btn.textContent = `Pending (${pendingCount})`;
+        if (type === "sent") btn.textContent = `Sent (${sentCount})`;
+      });
+      if (typeof updateProgressAndCampaignLabel === "function") {
+        updateProgressAndCampaignLabel();
+      }
+    }
+
+    // Trigger send action for a customer
+    async function handleSendCustomer(customer) {
+      const message = buildPersonalizedMessage(customer.name);
+
+      // If Baileys backend is running: send directly in 1 click (or prompt QR connect if not yet paired)
+      if (backendAvailable) {
+        if (!waSessionState.connected) {
+          backendPanelEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast("Pehle WhatsApp connect karein (QR scan karein), phir 1-click mein seedha jayega!");
+          apiJson("/api/whatsapp/connect", { method: "POST" }).then(updateWaStatusUI).catch(() => {});
+          return;
+        }
+        try {
+          showToast(`${customer.name} ko WhatsApp message bheja ja raha hai...`);
+          const data = await apiJson("/api/send-one", {
+            method: "POST",
+            body: JSON.stringify({
+              customerId: customer.id,
+              message,
+              includePoster: Boolean(selectedPosterDataUrl)
+            })
+          });
+          if (data.ok) {
+            sentIds.add(customer.id);
+            saveSentState();
+            updateProgress();
+            renderList();
+            showToast(`${customer.name} ko 1-click mein message${data.usedPoster ? " + poster" : ""} bhej diya gaya!`);
+          }
+          return;
+        } catch (err) {
+          showToast(`Send error: ${err.message}`);
+          return;
+        }
+      }
+
+      const cleanDigits = customer.phone.replace(/\D/g, "");
+      const fullNumber = cleanDigits.startsWith("91") && cleanDigits.length === 12
+        ? cleanDigits
+        : `91${cleanDigits}`;
+
+      // Mark as sent immediately & update UI
+      sentIds.add(customer.id);
+      saveSentState();
+      updateProgress();
+      renderList();
+
+      // Always copy personalized text to clipboard for easy pasting
+      copyTextFallback(message);
+
+      // If poster is uploaded AND mode is 'share' AND browser supports Web Share API with files
+      if (
+        selectedPosterFile &&
+        sendMode === "share" &&
+        navigator.canShare &&
+        navigator.canShare({ files: [selectedPosterFile] })
+      ) {
+        try {
+          await navigator.share({
+            files: [selectedPosterFile],
+            text: message
+          });
+          showToast(`${customer.name} ke liye Poster + Message share sheet khul gayi!`);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      // Standard WhatsApp Click-to-Chat URL (opens exact customer chat directly)
+      const waUrl = `https://wa.me/${fullNumber}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (selectedPosterDataUrl) {
+        showToast(`${customer.name} ki chat khul gayi! Poster attach karein (ya Copy Poster Image + Ctrl+V).`);
+      }
+    }
+
+    // Render filtered customer cards
+    function renderList() {
+      const query = searchInputEl.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle("hidden", query.length === 0);
+
+      const filtered = customers.filter((c) => {
+        const isSent = sentIds.has(c.id);
+        if (activeFilter === "pending" && isSent) return false;
+        if (activeFilter === "sent" && !isSent) return false;
+
+        if (!query) return true;
+        return (
+          c.name.toLowerCase().includes(query) ||
+          c.phone.includes(query) ||
+          String(c.id) === query ||
+          (c.remark && c.remark.toLowerCase().includes(query))
+        );
+      });
+
+      customerListEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyStateEl.classList.remove("hidden");
+        return;
+      }
+      emptyStateEl.classList.add("hidden");
+
+      const fragment = document.createDocumentFragment();
+
+      filtered.forEach((customer) => {
+        const isSent = sentIds.has(customer.id);
+        const card = document.createElement("div");
+        card.className = "card-surface rounded-xl px-4 py-3 flex items-center justify-between gap-3";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "min-w-0 flex-1";
+
+        const titleRow = document.createElement("div");
+        titleRow.className = "flex items-center gap-2 flex-wrap";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "text-[15px] font-semibold text-white truncate";
+        nameEl.textContent = `${customer.id}. ${customer.name}`;
+        titleRow.appendChild(nameEl);
+
+        if (customer.remark && customer.remark !== "N/A") {
+          const remarkBadge = document.createElement("span");
+          remarkBadge.className = "text-[10.5px] px-2 py-0.5 rounded-md bg-[#222f28] text-[#95a89d] border border-[#2f4037]";
+          remarkBadge.textContent = customer.remark;
+          titleRow.appendChild(remarkBadge);
+        }
+
+        const phoneEl = document.createElement("p");
+        phoneEl.className = "text-xs text-[#8d9c94] mt-0.5 font-mono";
+        const cleanDigits = customer.phone.replace(/\D/g, "");
+        const displayPhone = cleanDigits.startsWith("91") && cleanDigits.length === 12
+          ? `+91 ${cleanDigits.slice(2)}`
+          : `+91 ${cleanDigits}`;
+        phoneEl.textContent = displayPhone;
+
+        infoDiv.appendChild(titleRow);
+        infoDiv.appendChild(phoneEl);
+
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = isSent
+          ? "btn-dobara shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer"
+          : "btn-send shrink-0 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold shadow-sm cursor-pointer";
+        actionBtn.textContent = isSent ? "Dobara" : "Send";
+        actionBtn.addEventListener("click", () => handleSendCustomer(customer));
+
+        card.appendChild(infoDiv);
+        card.appendChild(actionBtn);
+        fragment.appendChild(card);
+      });
+
+      customerListEl.appendChild(fragment);
+    }
+
+    // Generate and download a completely standalone single-file HTML with poster, template, and contacts baked in
+    function downloadStandaloneHtml() {
+      try {
+        const customOnly = customers.filter((c) => c.id > DEFAULT_CUSTOMERS.length);
+        const embeddedPayload = {
+          posterDataUrl: selectedPosterDataUrl || null,
+          posterName: selectedPosterName || "promotional-poster.jpg",
+          template: messageTemplateEl.value || DEFAULT_TEMPLATE,
+          senderPhone: senderPhoneInputEl.value.trim() || "",
+          customContacts: customOnly
+        };
+
+        // Clone current document HTML and inject EMBEDDED_CONFIG safely
+        let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const configRegex = /const EMBEDDED_CONFIG = \{[\s\S]*?\};/;
+        const replacementConfig = `const EMBEDDED_CONFIG = ${JSON.stringify(embeddedPayload)};`;
+
+        if (configRegex.test(fullHtml)) {
+          fullHtml = fullHtml.replace(configRegex, replacementConfig);
+        }
+
+        const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "A1-City-Mart-Sender.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showToast("A1-City-Mart-Sender.html download ho gayi! Is file ko WhatsApp par kisi ko bhi bhej sakte hain.");
+      } catch (err) {
+        showToast("HTML export karne mein samasya aayi.");
+      }
+    }
+
+    // Event Listeners
+    copyLinkBtn.addEventListener("click", () => {
+      const currentUrl = window.location.href;
+      copyTextFallback(currentUrl);
+      const isRestrictedFrame =
+        currentUrl.startsWith("about:") ||
+        currentUrl.startsWith("blob:") ||
+        currentUrl.includes("googleusercontent.com") ||
+        window.self !== window.top;
+
+      if (isRestrictedFrame) {
+        showToast("Link copy ho gaya! Agar dusre phone par login maange, toh 'Download Standalone HTML' bhejein — bina login chalega.");
+      } else {
+        showToast("Shareable link copy ho gaya! Ab kisi ko bhi bhej sakte hain.");
+      }
+    });
+
+    downloadHtmlBtn.addEventListener("click", downloadStandaloneHtml);
+
+    saveSenderPhoneBtn.addEventListener("click", async () => {
+      const cleaned = senderPhoneInputEl.value.replace(/\D/g, "");
+      if (!cleaned) {
+        senderPhoneInputEl.value = "";
+        senderActiveBadgeEl.textContent = "Active Device WhatsApp";
+        try { localStorage.removeItem(STORAGE_SENDER_PHONE_KEY); } catch (e) {}
+        if (backendAvailable) {
+          apiJson("/api/settings", { method: "PUT", body: JSON.stringify({ senderPhone: "" }) }).catch(() => {});
+        }
+        showToast("Sender number clear kar diya gaya — device ka active WhatsApp use hoga.");
+        return;
+      }
+      const normalized = cleaned.length === 12 && cleaned.startsWith("91") ? cleaned.slice(2) : cleaned;
+      senderPhoneInputEl.value = normalized;
+      senderActiveBadgeEl.textContent = `Sender: +91 ${normalized}`;
+      try { localStorage.setItem(STORAGE_SENDER_PHONE_KEY, normalized); } catch (e) {}
+      if (backendAvailable) {
+        apiJson("/api/settings", { method: "PUT", body: JSON.stringify({ senderPhone: normalized }) }).catch(() => {});
+      }
+      showToast(`Sender reference +91 ${normalized} save ho gaya! Phone mein isi number se WhatsApp login rakhein.`);
+    });
+
+    filterPillBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter") || "all";
+        filterPillBtns.forEach((pill) => {
+          const isSelected = pill === btn;
+          pill.className = isSelected
+            ? "filter-pill px-3 py-1 rounded-lg font-semibold bg-[#25d366] text-white transition-colors cursor-pointer"
+            : "filter-pill px-3 py-1 rounded-lg font-medium text-[#9aa8a0] hover:text-white transition-colors cursor-pointer";
+        });
+        renderList();
+      });
+    });
+
+    messageTemplateEl.addEventListener("input", saveTemplateState);
+
+    resetTemplateBtn.addEventListener("click", () => {
+      messageTemplateEl.value = DEFAULT_TEMPLATE;
+      saveTemplateState();
+      if (backendAvailable) {
+        apiJson("/api/settings", { method: "PUT", body: JSON.stringify({ template: DEFAULT_TEMPLATE }) }).catch(() => {});
+      }
+      showToast("Default message wapas set ho gaya!");
+    });
+
+    // Poster upload & persistence handler
+    posterInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      try {
+        const compressedDataUrl = await compressImageToDataURL(file, 1280, 0.82);
+        const cleanFileName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
+        const compressedFile = dataURLtoFile(compressedDataUrl, cleanFileName) || file;
+
+        selectedPosterDataUrl = compressedDataUrl;
+        selectedPosterName = file.name;
+        selectedPosterFile = compressedFile;
+
+        try {
+          localStorage.setItem(STORAGE_POSTER_DATA_KEY, compressedDataUrl);
+          localStorage.setItem(STORAGE_POSTER_NAME_KEY, file.name);
+        } catch (storageErr) {
+          // If still slightly large, try stronger compression
+          const smallerDataUrl = await compressImageToDataURL(file, 900, 0.7);
+          selectedPosterDataUrl = smallerDataUrl;
+          selectedPosterFile = dataURLtoFile(smallerDataUrl, cleanFileName) || file;
+          localStorage.setItem(STORAGE_POSTER_DATA_KEY, smallerDataUrl);
+          localStorage.setItem(STORAGE_POSTER_NAME_KEY, file.name);
+        }
+
+        if (backendAvailable) {
+          await apiJson("/api/poster", {
+            method: "POST",
+            body: JSON.stringify({ dataUrl: selectedPosterDataUrl, fileName: selectedPosterName })
+          });
+        }
+
+        updatePosterUI();
+        showToast("Poster upload aur save ho gaya! Ab sabhi customers ko bhej sakte hain.");
+      } catch (err) {
+        showToast("Poster load karne mein dikkat aayi — doosri image try karein.");
+      }
+    });
+
+    copyPosterBtn.addEventListener("click", copyPosterImageToClipboard);
+
+    removePosterBtn.addEventListener("click", () => {
+      selectedPosterFile = null;
+      selectedPosterDataUrl = null;
+      selectedPosterName = "promotional-poster.jpg";
+      posterInputEl.value = "";
+      try {
+        localStorage.removeItem(STORAGE_POSTER_DATA_KEY);
+        localStorage.removeItem(STORAGE_POSTER_NAME_KEY);
+      } catch (e) {
+        // Ignore
+      }
+      updatePosterUI();
+      showToast("Promotional poster hata diya gaya.");
+    });
+
+    modeAutoShareBtn.addEventListener("click", () => {
+      sendMode = "share";
+      try { localStorage.setItem(STORAGE_SEND_MODE_KEY, sendMode); } catch (e) {}
+      updatePosterUI();
+      showToast("Mobile Share Poster + Text mode active.");
+    });
+
+    modeDirectChatBtn.addEventListener("click", () => {
+      sendMode = "direct";
+      try { localStorage.setItem(STORAGE_SEND_MODE_KEY, sendMode); } catch (e) {}
+      updatePosterUI();
+      showToast("Direct WhatsApp Chat (wa.me) mode active.");
+    });
+
+    searchInputEl.addEventListener("input", renderList);
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInputEl.value = "";
+      renderList();
+      searchInputEl.focus();
+    });
+
+    // Manual Add Contact Handlers
+    toggleAddContactBtn.addEventListener("click", () => {
+      addContactFormEl.classList.toggle("hidden");
+      if (!addContactFormEl.classList.contains("hidden")) {
+        newContactNameEl.focus();
+      }
+    });
+
+    saveNewContactBtn.addEventListener("click", async () => {
+      const rawName = newContactNameEl.value.trim();
+      const rawPhone = newContactPhoneEl.value.replace(/\D/g, "");
+
+      if (!rawName) {
+        showToast("Kripya customer ka naam likhein.");
+        newContactNameEl.focus();
+        return;
+      }
+      if (rawPhone.length < 10) {
+        showToast("Kripya sahi 10-digit mobile number likhein.");
+        newContactPhoneEl.focus();
+        return;
+      }
+
+      if (backendAvailable) {
+        try {
+          const created = await apiJson("/api/customers", {
+            method: "POST",
+            body: JSON.stringify({ name: rawName, phone: rawPhone, remark: "New" })
+          });
+          await syncCustomersFromBackend();
+          newContactNameEl.value = "";
+          newContactPhoneEl.value = "";
+          addContactFormEl.classList.add("hidden");
+          showToast(`${created.name} (#${created.external_id || created.id}) list mein add ho gaya!`);
+          return;
+        } catch (err) {
+          showToast(err.message);
+          return;
+        }
+      }
+
+      const nextId = customers.length > 0 ? Math.max(...customers.map((c) => c.id)) + 1 : 1;
+      const newEntry = {
+        id: nextId,
+        phone: rawPhone,
+        name: rawName,
+        remark: "New"
+      };
+
+      customers.push(newEntry);
+      saveCustomContacts();
+      updateProgress();
+      renderList();
+
+      newContactNameEl.value = "";
+      newContactPhoneEl.value = "";
+      addContactFormEl.classList.add("hidden");
+      showToast(`${rawName} (#${nextId}) list mein add ho gaya!`);
+    });
+
+    // Two-tap safe reset without using confirm() or alert()
+    resetProgressBtn.addEventListener("click", async () => {
+      if (!confirmResetArmed) {
+        confirmResetArmed = true;
+        resetProgressBtn.textContent = "Pakka reset karein?";
+        resetProgressBtn.classList.add("text-rose-400", "font-semibold");
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          confirmResetArmed = false;
+          resetProgressBtn.textContent = "Reset count";
+          resetProgressBtn.classList.remove("text-rose-400", "font-semibold");
+        }, 3500);
+        return;
+      }
+
+      confirmResetArmed = false;
+      clearTimeout(resetConfirmTimer);
+      resetProgressBtn.textContent = "Reset count";
+      resetProgressBtn.classList.remove("text-rose-400", "font-semibold");
+
+      if (backendAvailable) {
+        try {
+          await apiJson("/api/customers/reset-sent", { method: "POST" });
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      sentIds.clear();
+      saveSentState();
+      updateProgress();
+      renderList();
+      showToast("Progress counter 0 par reset ho gaya.");
+    });
+
+    // Backend API Sync & Baileys Automation Logic
+    async function apiJson(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function updateProgressAndCampaignLabel() {
+      const pendingCount = Math.max(0, customers.length - sentIds.size);
+      if (startCampaignBtn) {
+        startCampaignBtn.textContent = `1-Click Send All Pending (${pendingCount})`;
+      }
+    }
+
+    function showBackendOfflineState() {
+      backendAvailable = false;
+      waStatusBadgeEl.textContent = "Backend Offline (Manual Mode)";
+      waStatusBadgeEl.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-slate-500/20 text-slate-300 border border-slate-500/30 font-medium";
+      waStatusHintEl.textContent = "1-Click automatic send (bina WhatsApp Web khole) chalane ke liye start-whatsapp-sender.bat (ya npm start) chalayein.";
+      retryBackendBtn.classList.remove("hidden");
+      waConnectBtn.classList.add("hidden");
+      waLogoutBtn.classList.add("hidden");
+      waAuthBoxEl.classList.add("hidden");
+      campaignControlsBoxEl.classList.add("hidden");
+    }
+
+    function updateWaStatusUI(state) {
+      waSessionState = state || { status: "disconnected", connected: false };
+      const st = waSessionState.status;
+
+      retryBackendBtn.classList.add("hidden");
+      campaignControlsBoxEl.classList.remove("hidden");
+
+      const labelMap = {
+        connected: `Connected${waSessionState.user?.phone ? ` (+${waSessionState.user.phone})` : ""}`,
+        dry_run: "Dry-Run Simulator Active",
+        qr_ready: "Scan QR Code",
+        pairing_code_ready: "Enter Pairing Code",
+        connecting: "Connecting...",
+        reconnecting: "Reconnecting...",
+        logged_out: "Logged Out",
+        error: "Connection Error",
+        disconnected: "Disconnected"
+      };
+      waStatusBadgeEl.textContent = labelMap[st] || st;
+
+      if (waSessionState.connected) {
+        waStatusBadgeEl.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium";
+        waAuthBoxEl.classList.add("hidden");
+        waConnectBtn.classList.add("hidden");
+        waLogoutBtn.classList.toggle("hidden", st === "dry_run");
+        waStatusHintEl.textContent = waSessionState.user?.name
+          ? `Active WhatsApp: ${waSessionState.user.name}. Ab neeche '1-Click Send All Pending' ya kisi bhi customer ke 'Send' par click karte hi message + poster seedha chala jayega.`
+          : "WhatsApp connected! 1-Click Auto-Send ready.";
+      } else {
+        waStatusBadgeEl.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium";
+        waConnectBtn.classList.remove("hidden");
+        waLogoutBtn.classList.add("hidden");
+        waAuthBoxEl.classList.remove("hidden");
+
+        if (waSessionState.qrDataUrl) {
+          waQrImageEl.src = waSessionState.qrDataUrl;
+          waQrContainerEl.classList.remove("hidden");
+        } else {
+          waQrContainerEl.classList.add("hidden");
+        }
+
+        if (waSessionState.lastError) {
+          waStatusHintEl.textContent = waSessionState.lastError;
+        }
+      }
+    }
+
+    function updateCampaignUI(campaign) {
+      activeCampaign = campaign || null;
+      if (!activeCampaign) {
+        campaignProgressBoxEl.classList.add("hidden");
+        startCampaignBtn.classList.remove("hidden");
+        pauseCampaignBtn.classList.add("hidden");
+        resumeCampaignBtn.classList.add("hidden");
+        cancelCampaignBtn.classList.add("hidden");
+        return;
+      }
+
+      const total = activeCampaign.total_count || 0;
+      const done = (activeCampaign.sent_count || 0) + (activeCampaign.failed_count || 0) + (activeCampaign.skipped_count || 0);
+      const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+
+      campaignProgressBoxEl.classList.remove("hidden");
+      campaignProgressBarEl.style.width = `${pct}%`;
+      campaignProgressLabelEl.textContent = `${activeCampaign.name} (${activeCampaign.status.toUpperCase()})`;
+      campaignProgressStatsEl.textContent = `Sent: ${activeCampaign.sent_count || 0} | Failed: ${activeCampaign.failed_count || 0} | Skipped: ${activeCampaign.skipped_count || 0} / ${total}`;
+
+      const isRunning = activeCampaign.status === "running";
+      const isPaused = activeCampaign.status === "paused";
+      startCampaignBtn.classList.toggle("hidden", isRunning || isPaused);
+      pauseCampaignBtn.classList.toggle("hidden", !isRunning);
+      resumeCampaignBtn.classList.toggle("hidden", !isPaused);
+      cancelCampaignBtn.classList.toggle("hidden", !(isRunning || isPaused));
+    }
+
+    async function syncCustomersFromBackend() {
+      const data = await apiJson("/api/customers");
+      customers = data.customers.map((c) => ({
+        id: c.external_id || c.id,
+        dbId: c.id,
+        phone: c.phone,
+        name: c.name,
+        remark: c.remark || "N/A"
+      }));
+      sentIds = new Set(
+        data.customers.filter((c) => c.sent_count > 0).map((c) => c.external_id || c.id)
+      );
+      updateProgress();
+      updateProgressAndCampaignLabel();
+      renderList();
+    }
+
+    async function initBackendIntegration() {
+      try {
+        const health = await apiJson("/api/health");
+        if (!health.ok) {
+          showBackendOfflineState();
+          return;
+        }
+
+        backendAvailable = true;
+        updateWaStatusUI(health.whatsapp);
+
+        await syncCustomersFromBackend();
+        const settings = await apiJson("/api/settings");
+        if (settings.template) {
+          messageTemplateEl.value = settings.template;
+        }
+        if (settings.senderPhone) {
+          senderPhoneInputEl.value = settings.senderPhone;
+          senderActiveBadgeEl.textContent = `Sender: +91 ${settings.senderPhone}`;
+        }
+        if (settings.hasPoster) {
+          selectedPosterDataUrl = `${API_BASE}/api/poster?t=${Date.now()}`;
+          selectedPosterName = settings.posterName || "promotional-poster.jpg";
+          updatePosterUI();
+        } else if (selectedPosterDataUrl && selectedPosterDataUrl.startsWith("data:image")) {
+          // Sync locally uploaded poster up to backend on first connection
+          await apiJson("/api/poster", {
+            method: "POST",
+            body: JSON.stringify({ dataUrl: selectedPosterDataUrl, fileName: selectedPosterName })
+          }).catch(() => {});
+        }
+
+        if (health.activeCampaignId) {
+          const camp = await apiJson(`/api/campaigns/${health.activeCampaignId}`);
+          updateCampaignUI(camp);
+        } else {
+          const campList = await apiJson("/api/campaigns");
+          if (campList.campaigns && campList.campaigns.length > 0 && campList.campaigns[0].status === "paused") {
+            updateCampaignUI(campList.campaigns[0]);
+          }
+        }
+
+        if (sseSource) {
+          sseSource.close();
+        }
+        sseSource = new EventSource(`${API_BASE}/api/events`);
+        sseSource.addEventListener("whatsapp:state", (e) => {
+          updateWaStatusUI(JSON.parse(e.data));
+        });
+        sseSource.addEventListener("campaign:updated", (e) => {
+          updateCampaignUI(JSON.parse(e.data));
+        });
+        sseSource.addEventListener("job:updated", (e) => {
+          const job = JSON.parse(e.data);
+          if (job.status === "sent" && job.customerId) {
+            const match = customers.find((c) => (c.dbId || c.id) === job.customerId);
+            if (match) {
+              sentIds.add(match.id);
+              updateProgress();
+              updateProgressAndCampaignLabel();
+              renderList();
+            }
+          }
+        });
+        sseSource.addEventListener("single:sent", () => {
+          syncCustomersFromBackend().catch(() => {});
+        });
+      } catch {
+        showBackendOfflineState();
+      }
+    }
+
+    retryBackendBtn.addEventListener("click", () => {
+      initBackendIntegration();
+    });
+
+    waConnectBtn.addEventListener("click", async () => {
+      try {
+        const state = await apiJson("/api/whatsapp/connect", { method: "POST" });
+        updateWaStatusUI(state);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    waLogoutBtn.addEventListener("click", async () => {
+      try {
+        const state = await apiJson("/api/whatsapp/logout", { method: "POST" });
+        updateWaStatusUI(state);
+        showToast("WhatsApp session logged out.");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    requestPairingBtn.addEventListener("click", async () => {
+      try {
+        const phone = pairingPhoneInputEl.value.trim();
+        const res = await apiJson("/api/whatsapp/pairing-code", {
+          method: "POST",
+          body: JSON.stringify({ phone })
+        });
+        pairingCodeDisplayEl.textContent = `Pairing Code: ${res.code}`;
+        pairingCodeDisplayEl.classList.remove("hidden");
+        showToast(`Pairing code generated for +${res.phone}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    startCampaignBtn.addEventListener("click", async () => {
+      if (!waSessionState.connected) {
+        showToast("Pehle QR scan ya Pairing Code se WhatsApp connect karein!");
+        apiJson("/api/whatsapp/connect", { method: "POST" }).then(updateWaStatusUI).catch(() => {});
+        return;
+      }
+      try {
+        const [minStr, maxStr] = delayRangeSelectEl.value.split("-");
+        const campaign = await apiJson("/api/campaigns", {
+          method: "POST",
+          body: JSON.stringify({
+            filter: "pending",
+            template: messageTemplateEl.value,
+            includePoster: Boolean(selectedPosterDataUrl),
+            minDelayMs: Number(minStr),
+            maxDelayMs: Number(maxStr),
+            autoStart: true
+          })
+        });
+        updateCampaignUI(campaign);
+        showToast(`1-Click Auto-Send shuru ho gaya (${campaign.total_count} customers)!`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    pauseCampaignBtn.addEventListener("click", async () => {
+      if (!activeCampaign) return;
+      try {
+        const updated = await apiJson(`/api/campaigns/${activeCampaign.id}/pause`, { method: "POST" });
+        updateCampaignUI(updated);
+        showToast("Campaign paused.");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    resumeCampaignBtn.addEventListener("click", async () => {
+      if (!activeCampaign) return;
+      try {
+        const updated = await apiJson(`/api/campaigns/${activeCampaign.id}/resume`, { method: "POST" });
+        updateCampaignUI(updated);
+        showToast("Campaign resumed.");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    cancelCampaignBtn.addEventListener("click", async () => {
+      if (!activeCampaign) return;
+      try {
+        const updated = await apiJson(`/api/campaigns/${activeCampaign.id}/cancel`, { method: "POST" });
+        updateCampaignUI(updated);
+        showToast("Campaign cancelled.");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    let templateSyncTimer = null;
+    messageTemplateEl.addEventListener("input", () => {
+      if (!backendAvailable) return;
+      clearTimeout(templateSyncTimer);
+      templateSyncTimer = setTimeout(() => {
+        apiJson("/api/settings", {
+          method: "PUT",
+          body: JSON.stringify({ template: messageTemplateEl.value })
+        }).catch(() => {});
+      }, 400);
+    });
+
+    removePosterBtn.addEventListener("click", () => {
+      if (!backendAvailable) return;
+      apiJson("/api/poster", { method: "DELETE" }).catch(() => {});
+    });
+
+    // Initialize App
+    loadState();
+    updatePosterUI();
+    updateProgress();
+    renderList();
+    initBackendIntegration();
+  </script>
+</body>
+</html>
