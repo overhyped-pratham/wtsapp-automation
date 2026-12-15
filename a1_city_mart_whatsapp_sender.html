@@ -1491,6 +1491,7 @@ Team A1 City Mart 🛒`;
         pairing_code_ready: "Enter Pairing Code",
         connecting: "Connecting...",
         reconnecting: "Reconnecting...",
+        connection_replaced: "Opened Elsewhere",
         logged_out: "Logged Out",
         error: "Connection Error",
         disconnected: "Disconnected"
@@ -1506,10 +1507,11 @@ Team A1 City Mart 🛒`;
           ? `Active WhatsApp: ${waSessionState.user.name}. Ab neeche '1-Click Send All Pending' ya kisi bhi customer ke 'Send' par click karte hi message + poster seedha chala jayega.`
           : "WhatsApp connected! 1-Click Auto-Send ready.";
       } else {
+        const isPausedSession = st === "reconnecting" || st === "connection_replaced";
         waStatusBadgeEl.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium";
-        waConnectBtn.classList.remove("hidden");
-        waLogoutBtn.classList.add("hidden");
-        waAuthBoxEl.classList.remove("hidden");
+        waConnectBtn.classList.toggle("hidden", st === "qr_ready" || st === "pairing_code_ready");
+        waLogoutBtn.classList.toggle("hidden", !isPausedSession);
+        waAuthBoxEl.classList.toggle("hidden", isPausedSession);
 
         if (waSessionState.qrDataUrl) {
           waQrImageEl.src = waSessionState.qrDataUrl;

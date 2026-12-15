@@ -36,15 +36,27 @@ export class BaileysWhatsAppClient extends EventEmitter {
     };
   }
 
+  hasPersistedSession() {
+    const credsPath = path.join(this.config.authDir, "creds.json");
+    if (!fs.existsSync(credsPath)) return false;
+    try {
+      const creds = JSON.parse(fs.readFileSync(credsPath, "utf8"));
+      return Boolean(creds?.registered || creds?.account);
+    } catch {
+      return false;
+    }
+  }
+
   #cleanStaleAuthIfUnregistered() {
     const credsPath = path.join(this.config.authDir, "creds.json");
     if (!fs.existsSync(credsPath)) return false;
 
     try {
       const creds = JSON.parse(fs.readFileSync(credsPath, "utf8"));
-      // Unfinished pairing or logged-out leftover (creds.me set while registered=false)
-      // causes Baileys to attempt login instead of QR/pairing registration.
-      if (!creds?.registered && creds?.me) {
+      // Only wipe an abandoned pairing-code attempt (creds.me without creds.account or registered=true).
+      // QR-code logins store creds.account + creds.me while leaving creds.registered === false.
+      const hasCompletedAuth = Boolean(creds?.registered || creds?.account);
+      if (!hasCompletedAuth && creds?.me) {
         fs.rmSync(this.config.authDir, { recursive: true, force: true });
         fs.mkdirSync(this.config.authDir, { recursive: true });
         return true;
@@ -254,7 +266,8 @@ export class BaileysWhatsAppClient extends EventEmitter {
         const statusCode = lastDisconnect?.error?.output?.statusCode;
         const errorMsg = lastDisconnect?.error?.message || "Connection closed";
         const isLoggedOut = statusCode === DisconnectReason?.loggedOut || statusCode === 401;
-        const isBadSession = statusCode === DisconnectReason?.badSession || statusCode === 500;
+        const isReplaced = statusCode === DisconnectReason?.connectionReplaced || statusCode === 440;
+        const isRestartRequired = statusCode === DisconnectReason?.restartRequired || statusCode === 515;
 
         this.sock = null;
 
@@ -263,7 +276,19 @@ export class BaileysWhatsAppClient extends EventEmitter {
           return;
         }
 
-        if (isLoggedOut || isBadSession) {
+        if (isReplaced) {
+          // Keep authDir intact and stop fighting the other instance so WhatsApp does not force-logout (401).
+          this.#setState({
+            status: "connection_replaced",
+            qr: null,
+            qrDataUrl: null,
+            pairingCode: null,
+            lastError: "WhatsApp session opened on another server/window. Click Connect WhatsApp to resume here."
+          });
+          return;
+        }
+
+        if (isLoggedOut) {
           fs.rmSync(this.config.authDir, { recursive: true, force: true });
           const shouldAutoGenerateQr = this.logoutResetCount < 2;
           this.logoutResetCount += 1;
@@ -275,8 +300,8 @@ export class BaileysWhatsAppClient extends EventEmitter {
             pairingCode: null,
             user: null,
             lastError: shouldAutoGenerateQr
-              ? "Logged out. Generating a new QR code for the next user..."
-              : "WhatsApp session expired or logged out. Click Connect WhatsApp to generate a QR code."
+              ? "Device unlinked from WhatsApp. Generating a new QR code..."
+              : "WhatsApp session logged out. Click Connect WhatsApp to generate a QR code."
           });
 
           if (shouldAutoGenerateQr) {
@@ -290,12 +315,19 @@ export class BaileysWhatsAppClient extends EventEmitter {
           return;
         }
 
-        const delayMs = RECONNECT_DELAYS_MS[Math.min(this.reconnectAttempt, RECONNECT_DELAYS_MS.length - 1)];
-        this.reconnectAttempt += 1;
+        // Preserve authDir across 515 restartRequired, 500, 408, 428, 503, and network drops.
+        const delayMs = isRestartRequired
+          ? 300
+          : RECONNECT_DELAYS_MS[Math.min(this.reconnectAttempt, RECONNECT_DELAYS_MS.length - 1)];
+        if (!isRestartRequired) {
+          this.reconnectAttempt += 1;
+        }
 
         this.#setState({
           status: "reconnecting",
-          lastError: `${errorMsg} (retrying in ${Math.round(delayMs / 1000)}s)`
+          lastError: isRestartRequired
+            ? "Completing WhatsApp pairing..."
+            : `${errorMsg} (retrying in ${Math.round(delayMs / 1000)}s)`
         });
 
         clearTimeout(this.reconnectTimer);
@@ -342,14 +374,16 @@ export class BaileysWhatsAppClient extends EventEmitter {
       throw new Error("Enter 10-digit mobile number or full number with country code (e.g. 919826012345)");
     }
 
-    if (this.status === "connected" && this.sock?.authState?.creds?.registered) {
-      throw new Error("WhatsApp session is already paired/connected");
+    if (this.status === "connected" || this.hasPersistedSession()) {
+      throw new Error("WhatsApp session is already logged in. Click Logout first to link a different number.");
     }
 
+    const creds = this.sock?.authState?.creds;
+    const isAbandonedPairingCreds = Boolean(creds?.me && !creds?.registered && !creds?.account);
     const needsFreshSocket =
       !this.sock ||
       !this.sock.ws?.isOpen ||
-      Boolean(this.sock.authState?.creds?.me && !this.sock.authState?.creds?.registered);
+      isAbandonedPairingCreds;
 
     if (needsFreshSocket) {
       await this.#resetForFreshPairing();
@@ -361,7 +395,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
       throw new Error("WhatsApp socket could not open. Please try again.");
     }
 
-    if (this.sock.authState?.creds?.registered) {
+    if (this.sock.authState?.creds?.registered || this.sock.authState?.creds?.account) {
       throw new Error("WhatsApp session is already paired/connected");
     }
 
@@ -426,7 +460,7 @@ export class BaileysWhatsAppClient extends EventEmitter {
     if (this.sock) {
       const oldSock = this.sock;
       this.sock = null;
-      if (oldSock.authState?.creds?.registered) {
+      if (oldSock.authState?.creds?.registered || oldSock.authState?.creds?.account) {
         try {
           await oldSock.logout();
         } catch {

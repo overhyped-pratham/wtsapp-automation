@@ -286,4 +286,22 @@ describe("Database & Campaign Automation", () => {
     assert.equal(nextState.status, "qr_ready");
     assert.equal(nextState.qrDataUrl, "data:image/png;base64,NEWQR");
   });
+
+  it("preserves QR-logged-in session (registered=false with creds.account) across reconnects and blocks accidental pairing overwrite", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "a1-persist-test-"));
+    tempDirs.push(tmpDir);
+    const authDir = path.join(tmpDir, "auth_info_baileys");
+    fs.mkdirSync(authDir, { recursive: true });
+    const credsPath = path.join(authDir, "creds.json");
+    fs.writeFileSync(credsPath, JSON.stringify({
+      registered: false,
+      me: { id: "919644523146:30@s.whatsapp.net", lid: "123@lid" },
+      account: { details: "signed-device-identity" }
+    }));
+
+    const client = new BaileysWhatsAppClient({ dryRun: false, authDir, defaultCountryCode: "91" });
+    assert.equal(client.hasPersistedSession(), true);
+    await assert.rejects(() => client.requestPairingCode("919826012345"), /already logged in/i);
+    assert.equal(fs.existsSync(credsPath), true);
+  });
 });
